@@ -72,6 +72,7 @@ function handleResponse(){
     PLAYERTOTAL=0
     read RESPONSE
     RESPONSE=${RESPONSE^^}
+    
 if [[ $RESPONSE == "YES" ]]
     then 
         echo "Okay!"
