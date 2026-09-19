@@ -9,6 +9,7 @@ ROUND=1
 #function - starts game 
 function startGame(){
     read RESPONSE
+    RESPONSE=${RESPONSE^^}
     if [[ ! $RESPONSE == "ROCK" && ! $RESPONSE == "PAPER" && ! $RESPONSE == "SCISSORS" ]]
         then 
         echo "Please type either ROCK, PAPER or SCISSORS."
@@ -84,12 +85,11 @@ function startGame(){
         startGame
 
     fi 
-
-
 }
 
 function playAgain(){
     read RESPONSE
+    RESPONSE=${RESPONSE^^}
     if [[ $RESPONSE == "YES" ]]
         then 
             ROUND=1
@@ -110,6 +110,7 @@ function playAgain(){
 #game intro 
 echo "Welcome to Rock, Paper, Scissors! Would you like to play? Type YES or NO."
 read RESPONSE
+RESPONSE=${RESPONSE^^}
 if [[ $RESPONSE == "YES" ]]
     then
         echo "The first player to three, wins." 

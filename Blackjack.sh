@@ -1,5 +1,5 @@
 #!/bin/bash 
-#T2D: Add in ACE logic; restart game logic  
+#T2D: Make game more complicated--add rounds (5 rounds?), add a computer
 
 #Variables 
 DECK=(1 2 3 4 5 6 7 8 9 10 "JACK" "QUEEN" "KING" "ACE")
@@ -12,7 +12,7 @@ function startGame(){
     PLAYERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
     echo "You drew ${PLAYERCARDS[0]}."
     sleep 1 
-    echo "Would you like to hit or stay? Type HIT or STAY."
+    echo "Would you like to hit or stay? Type HIT or STAY"
     read RESPONSE
     RESPONSE=${RESPONSE^^}
 
@@ -29,7 +29,10 @@ if [[ $RESPONSE == "HIT" ]]
     fi 
 if [[ $RESPONSE == "STAY" ]]
     then 
-    calculateTotal 
+        echo "Your hidden card was ${PLAYERCARDS[1]}."
+        sleep 1 
+        echo "Your cards: ${PLAYERCARDS[@]}"
+        calculateTotal 
     fi 
 }
 
@@ -43,24 +46,30 @@ function calculateTotal(){
             else 
             (( PLAYERTOTAL+=${PLAYERCARDS[$i]} ))
             fi
-            
+        done  
         
-
-            #T2D add in ACE logic 1/11 pts 
-            #if [[ ${PLAYERCARDS:$i:1} == "ACE" ]]
-                #then 
-               # if [[ ]] 
-               #done 
-     done 
+      for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
+        do 
+            if [[ ${PLAYERCARDS[$i]} == "ACE" ]]
+                then 
+                    if (( $PLAYERSCORE + 11 > 21 ))
+                        then 
+                            (( PLAYERTOTAL+=1 ))
+                    else 
+                        (( PLAYERTOTAL+=11 ))
+                    fi 
+            fi
+        done  
      
      echo "The total of your cards is $PLAYERTOTAL." 
-
+     sleep 1 
      if [[ $PLAYERTOTAL > 21 ]]
-     then 
+        then 
             echo "The total of your cards is greater than 21. You lose!"
         else
             echo "The total of your cards is less than or equal to 21. You win!" 
      fi 
+     sleep 1 
 
      #Restart game logic  
      echo "Would you like to play again? Type YES or NO"
@@ -78,9 +87,9 @@ if [[ $RESPONSE == "YES" ]]
         echo "Okay!"
         sleep 1
         echo "You will be dealt two cards. One card is hidden."
-        sleep 2 
-        echo "You can HIT to receive additional cards or STAY to reveal your hidden card and calculate your total."
-        sleep 2 
+        sleep 1 
+        echo "You can HIT to receive an additional card or STAY to reveal your hidden card and calculate your total."
+        sleep 1 
         echo "Your goal is to get as close to 21 as possible without going over."
         sleep 2 
         startGame
