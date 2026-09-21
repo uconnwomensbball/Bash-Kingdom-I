@@ -1,14 +1,23 @@
 #!/bin/bash 
-#T2D: Make game more complicated--add rounds (5 rounds?), add a computer
+#T2D: Make game more complicated--must add computer 
+#T2D: add cool header look for all games? 
+#T2D: I think there is a log issue with the aces 
 
 #Variables 
 DECK=(1 2 3 4 5 6 7 8 9 10 "JACK" "QUEEN" "KING" "ACE")
+ROUND=1
+USERWONROUNDS=0
+USERLOSTROUNDS=0
 
+#function - explain 
 function getRandomCard(){
     echo ${DECK[$(( RANDOM % ${#DECK[@]}))]}
 }
 
-function startGame(){
+#function - explain 
+function gameLogic(){
+    echo "This is round $ROUND."
+    PLAYERCARDS=()
     PLAYERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
     echo "You drew ${PLAYERCARDS[0]}."
     sleep 1 
@@ -27,6 +36,7 @@ if [[ $RESPONSE == "HIT" ]]
     echo "Your cards: ${PLAYERCARDS[@]}"
     calculateTotal
     fi 
+
 if [[ $RESPONSE == "STAY" ]]
     then 
         echo "Your hidden card was ${PLAYERCARDS[1]}."
@@ -36,6 +46,7 @@ if [[ $RESPONSE == "STAY" ]]
     fi 
 }
 
+#function - explain 
 function calculateTotal(){
     PLAYERTOTAL=0
     for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
@@ -63,49 +74,81 @@ function calculateTotal(){
      
      echo "The total of your cards is $PLAYERTOTAL." 
      sleep 1 
+
      if [[ $PLAYERTOTAL > 21 ]]
         then 
             echo "The total of your cards is greater than 21. You lose!"
+            ((USERLOSTROUNDS++))
         else
             echo "The total of your cards is less than or equal to 21. You win!" 
+            ((USERWONROUNDS++))
      fi 
+     ((ROUND++))
      sleep 1 
-
-     #Restart game logic  
-     echo "Would you like to play again? Type YES or NO"
-     handleResponse 
+     checkRounds 
 }
 
-function handleResponse(){
-    PLAYERCARDS=()
-    PLAYERTOTAL=0
-    read RESPONSE
-    RESPONSE=${RESPONSE^^}
-    
-if [[ $RESPONSE == "YES" ]]
+function checkRounds(){
+    if [[ $USERWONROUNDS == 3 ]]
     then 
-        echo "Okay!"
-        sleep 1
+    echo "You won 3 out of 5 rounds! Would you like to play again? Type YES or NO"
+    checkResponse
+    fi 
+    
+    if [[ $USERLOSTROUNDS == 3 ]]
+    then 
+    echo "You lost 3 out of 5 rounds! Would you like to play again? Type YES or NO"
+    checkResponse
+    fi 
+
+    sleep 1
+    gameLogic
+}
+
+
+function startGame(){
+        echo "You must win 3 out of 5 rounds to win the game."
+        sleep 1 
         echo "You will be dealt two cards. One card is hidden."
         sleep 1 
         echo "You can HIT to receive an additional card or STAY to reveal your hidden card and calculate your total."
         sleep 1 
         echo "Your goal is to get as close to 21 as possible without going over."
         sleep 2 
-        startGame
+        gameLogic
+}
 
-elif [[ $RESPONSE == "NO" ]]
+#function - explain 
+function checkResponse(){
+    PLAYERCARDS=()
+    PLAYERTOTAL=0
+    ROUND=1
+    USERWONROUNDS=0
+    USERLOSTROUNDS=0
+    read RESPONSE
+    RESPONSE=${RESPONSE^^}
+    
+while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]]
+    do 
+        echo "I did not understand your response. Please type YES or NO"
+        RESPONSE=${RESPONSE^^}
+        read RESPONSE
+    done
+
+if [[ $RESPONSE == "YES" ]]
+    then 
+        echo "Okay!"
+        sleep 1
+        startGame
+    fi 
+
+if [[ $RESPONSE == "NO" ]]
     then 
         sleep 1 
         echo "Maybe later! Bye!"
-
-else 
-    sleep 1 
-    echo "I did not understand your response. Please type YES or NO"
-    handleResponse
-fi
+fi 
 }
 
 #Game intro 
 echo "Welcome to Blackjack! Would you like to play? Type YES or NO."
-handleResponse
+checkResponse
