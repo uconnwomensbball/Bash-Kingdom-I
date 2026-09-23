@@ -16,7 +16,6 @@ function startGame(){
     USERWONROUNDS=0
     USERLOSTROUNDS=0
     generateRandomNum 
-    echo "Ok!"
     sleep 1
     echo "To win the game, you must win 2 out of 3 rounds."
     sleep 1
@@ -132,5 +131,5 @@ function checkResponse(){
 }
 
 #Game intro 
-echo "Welcome to Guess the Number! Would you like to play? Type YES or NO."
-checkResponse
+echo "You chose Guess the Number!"
+startGame

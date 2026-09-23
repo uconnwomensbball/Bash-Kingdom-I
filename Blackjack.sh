@@ -9,14 +9,30 @@ ROUND=1
 USERWONROUNDS=0
 USERLOSTROUNDS=0
 
-#function - explain 
+#function - begins game 
+function startGame(){
+    sleep 1 
+    echo "You must win 3 out of 5 rounds to win the game."
+    sleep 2 
+    echo "You will be dealt two cards. One card is hidden."
+    sleep 2 
+    echo "You can HIT to receive an additional card or STAY to reveal your hidden card and calculate your total."
+    sleep 2 
+    echo "Your goal is to get as close to 21 as possible without going over."
+    sleep 2 
+    gameLogic
+}
+
+#function - draws random cards 
 function getRandomCard(){
     echo ${DECK[$(( RANDOM % ${#DECK[@]}))]}
 }
 
-#function - explain 
+#function - handles game logic 
 function gameLogic(){
-    echo "This is round $ROUND."
+    sleep 2 
+    echo "This is Round $ROUND."
+    sleep 2 
     PLAYERCARDS=()
     PLAYERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
     echo "You drew ${PLAYERCARDS[0]}."
@@ -46,7 +62,7 @@ if [[ $RESPONSE == "STAY" ]]
     fi 
 }
 
-#function - explain 
+#function - calculates total of user's cards 
 function calculateTotal(){
     PLAYERTOTAL=0
     for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
@@ -88,37 +104,25 @@ function calculateTotal(){
      checkRounds 
 }
 
+#function - checks how many rounds user has won/lost 
 function checkRounds(){
-    if [[ $USERWONROUNDS == 3 ]]
-    then 
-    echo "You won 3 out of 5 rounds! Would you like to play again? Type YES or NO"
-    checkResponse
+    if [[ $USERWONROUNDS == 3 ]];
+        then 
+            echo "You won 3 out of 5 rounds! Would you like to play again? Type YES or NO"
+            playAgain
     fi 
     
-    if [[ $USERLOSTROUNDS == 3 ]]
-    then 
-    echo "You lost 3 out of 5 rounds! Would you like to play again? Type YES or NO"
-    checkResponse
+    if [[ $USERLOSTROUNDS == 3 ]];
+        then 
+            echo "You lost 3 out of 5 rounds! Would you like to play again? Type YES or NO"
+            playAgain
     fi 
-
+    
     sleep 1
     gameLogic
 }
 
-
-function startGame(){
-        echo "You must win 3 out of 5 rounds to win the game."
-        sleep 1 
-        echo "You will be dealt two cards. One card is hidden."
-        sleep 1 
-        echo "You can HIT to receive an additional card or STAY to reveal your hidden card and calculate your total."
-        sleep 1 
-        echo "Your goal is to get as close to 21 as possible without going over."
-        sleep 2 
-        gameLogic
-}
-
-#function - explain 
+#function - resets game and checks whether user would like to play again 
 function checkResponse(){
     PLAYERCARDS=()
     PLAYERTOTAL=0
@@ -150,5 +154,5 @@ fi
 }
 
 #Game intro 
-echo "Welcome to Blackjack! Would you like to play? Type YES or NO."
-checkResponse
+echo "You chose Blackjack!"
+startGame
