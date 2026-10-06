@@ -12,7 +12,7 @@ USERLOSTROUNDS=0
 #function - begins game 
 function startGame(){
     sleep 1 
-    echo "You must win 3 out of 5 rounds to win the game."
+    echo "You must win 3 out of 5 rounds against the computer to win the game."
     sleep 2 
     echo "You will be dealt two cards. One card is hidden."
     sleep 2 
@@ -30,11 +30,28 @@ function getRandomCard(){
 
 #function - handles game logic 
 function gameLogic(){
+    PLAYERCARDS=()
+    PLAYERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
+    COMPUTERCARDS=()
+    COMPUTERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
+    COMPUTERSCHOICES=("HIT" "STAY")
+    COMPUTERSCHOICE=${COMPUTERSCHOICES[$(( RANDOM % ${#COMPUTERSCHOICES[@]}))]}
     sleep 2 
     echo "This is Round $ROUND."
     sleep 2 
-    PLAYERCARDS=()
-    PLAYERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
+    echo "The computer drew ${COMPUTERCARDS[0]}." 
+    sleep 2 
+    echo "The computer chose to $COMPUTERSCHOICE."
+
+#T2D: Need to figure out the logic with calculating the computer's hand 
+if [[ $COMPUTERSCHOICE == "HIT" ]];
+    then 
+    COMPUTERCARDS+=( "$(getRandomCard)" )
+    fi 
+else 
+
+
+    sleep 2 
     echo "You drew ${PLAYERCARDS[0]}."
     sleep 1 
     echo "Would you like to hit or stay? Type HIT or STAY"
@@ -108,13 +125,13 @@ function calculateTotal(){
 function checkRounds(){
     if [[ $USERWONROUNDS == 3 ]];
         then 
-            echo "You won 3 out of 5 rounds! Would you like to play again? Type YES or NO"
+            echo "You won 3 out of 5 rounds!
             playAgain
     fi 
     
     if [[ $USERLOSTROUNDS == 3 ]];
         then 
-            echo "You lost 3 out of 5 rounds! Would you like to play again? Type YES or NO"
+            echo "You lost 3 out of 5 rounds!
             playAgain
     fi 
     
@@ -123,15 +140,24 @@ function checkRounds(){
 }
 
 #function - resets game and checks whether user would like to play again 
-function checkResponse(){
-    PLAYERCARDS=()
-    PLAYERTOTAL=0
-    ROUND=1
-    USERWONROUNDS=0
-    USERLOSTROUNDS=0
+function playAgain(){
+    echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
     
+if [[ $RESPONSE == "PLAY" ]]
+    then 
+       PLAYERCARDS=()
+       PLAYERTOTAL=0
+       ROUND=1
+       USERWONROUNDS=0
+       USERLOSTROUNDS=0
+        startGame
+elif [[ $RESPONSE == "HOME" ]]
+    then 
+       ./BashKingdomI.sh
+fi 
+
 while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]]
     do 
         echo "I did not understand your response. Please type YES or NO"
@@ -139,18 +165,7 @@ while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]]
         read RESPONSE
     done
 
-if [[ $RESPONSE == "YES" ]]
-    then 
-        echo "Okay!"
-        sleep 1
-        startGame
-    fi 
 
-if [[ $RESPONSE == "NO" ]]
-    then 
-        sleep 1 
-        echo "Maybe later! Bye!"
-fi 
 }
 
 #Game intro 

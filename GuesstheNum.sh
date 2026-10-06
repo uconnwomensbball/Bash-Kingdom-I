@@ -103,10 +103,24 @@ function checkRounds(){
 
 #function - restarts the game 
 function playAgain(){
-    GUESSES=6
-    ROUND=1
-    echo "Would you like to play again? Type YES or NO."
-    checkResponse
+    echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
+    read RESPONSE
+    RESPONSE=${RESPONSE^^}
+    if [[ $RESPONSE == "PLAY" ]]; 
+        then 
+            GUESSES=6
+            ROUND=1
+            startGame
+    elif [[ $RESPONSE == "HOME"]]; 
+        then 
+            ./BashKingdomI.sh
+    fi 
+
+    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" ]]; 
+        do 
+            echo "I did not understand your response. Please type PLAY or HOME"
+            read RESPONSE 
+        done 
 }
 
 #function - checks the user's response re: whether they want to play the game 

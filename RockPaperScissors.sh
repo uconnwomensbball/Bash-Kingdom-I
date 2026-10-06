@@ -8,6 +8,11 @@ ROUND=1
 
 #function - starts game 
 function startGame(){
+    echo "The first player to three, wins." 
+    sleep 2 
+    echo "This is Round $ROUND."
+    sleep 2
+    echo "Select rock, paper, or scissors. Type ROCK, PAPER or SCISSORS."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
     if [[ ! $RESPONSE == "ROCK" && ! $RESPONSE == "PAPER" && ! $RESPONSE == "SCISSORS" ]]
@@ -69,14 +74,13 @@ function startGame(){
     ((ROUND++))
     sleep 2 
 
-      if [[ $PLAYERSCORE == 3 ]]
+      if [[ $PLAYERSCORE == 3 ]];
         then 
-        echo "You won three rounds--you win the game! Would you like to play again? Type YES or NO"
+        echo "You won three rounds--you win the game!" 
         playAgain
-        
     elif [[ $COMPUTERSCORE == 3 ]]
         then 
-        echo "The computer won three rounds--you lost the game! Would you like to play again? Type YES or NO"
+        echo "The computer won three rounds--you lost the game!"
         playAgain
     else 
         echo "This is Round $ROUND."
@@ -88,9 +92,10 @@ function startGame(){
 }
 
 function playAgain(){
+    echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
-    if [[ $RESPONSE == "YES" ]]
+    if [[ $RESPONSE == "PLAY" ]];
         then 
             ROUND=1
             PLAYERSCORE=0
@@ -101,24 +106,19 @@ function playAgain(){
             sleep 2
             echo "Select rock, paper, or scissors. Type ROCK, PAPER or SCISSORS."
             startGame
-    else 
-        echo "Maybe later! Bye!"
-        return 
+    elif [[ $RESPONSE == "HOME" ]]; 
+        then  
+            ./BashKingdomI.sh
     fi 
+
+while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" ]]
+    do 
+        echo "I did not understand your response. Please type PLAY or HOME"
+        read RESPONSE
+        RESPONSE=${RESPONSE^^}  
+    done 
 }
 
 #game intro 
-echo "Welcome to Rock, Paper, Scissors! Would you like to play? Type YES or NO."
-read RESPONSE
-RESPONSE=${RESPONSE^^}
-if [[ $RESPONSE == "YES" ]]
-    then
-        echo "The first player to three, wins." 
-        sleep 2 
-        echo "This is Round $ROUND."
-        sleep 2
-        echo "Select rock, paper, or scissors. Type ROCK, PAPER or SCISSORS."
-        startGame
-else 
-    echo "Maybe later! Bye!"
-fi
+echo "You chose Rock, Paper, Scissors!"
+startGame

@@ -1,5 +1,6 @@
 #!/bin/bash 
-#T2D: Complete hangman figurine logic 
+#T2D: Need to handle the situation where the user guesses the same right or wrong guess twice 
+
 #Game variables 
 WORDS=( "APPLE" "BANANA" "ORANGE" "SCORPION" "UNICORN" "COMPUTER" "KEYBOARD" "LIZARD" "GUITAR" "ELEPHANT"
     "DOLPHIN" "MOUNTAIN" "RAINBOW" "JOURNEY" "VILLAGE" "CAPTAIN" "LIBRARY" "PICTURE" "HOLIDAY" "TREASURE"
@@ -14,7 +15,7 @@ function startGame(){
     RANDOMWORD=$(randomWord)
     echo $RANDOMWORD
     sleep 1 
-    drawHangmanFigure
+    drawHangman
     sleep 1 
     echo "You have 7 chances to guess the word."
     sleep 1 
@@ -29,33 +30,13 @@ function randomWord(){
      echo ${WORDS[$(( RANDOM % ${#WORDS[@]}))]}
 }
 
-#function - play again logic once user completes game 
-function playAgain(){
-    echo "Would you like to play again? Type YES or NO."
-    read RESPONSE 
-    if [[ $RESPONSE == "YES" ]]
-        then 
-            startGame
-    elif [[ $RESPONSE == "NO" ]]
-        then 
-            sleep 1 
-            echo "Maybe later! Bye!"
-    fi 
-
-    while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]];
-        do 
-            echo "I did not understand your response. Please type YES or NO"
-            read RESPONSE 
-        done 
-}
-
 #function - checks whether user's guess is right or wrong 
 function checkGuess(){
     read GUESS
     GUESS=${GUESS^^}
     GUESSES+=("$GUESS")
     LETTERFOUND=false
-   
+    echo ${GUESSES[@]}
     GUESSEDWORD=""
 
     for ((i = 0; i<${#RANDOMWORD}; i++))
@@ -66,7 +47,6 @@ function checkGuess(){
                 if [[ $GUESSLETTER == ${RANDOMWORD:$i:1} ]]
                     then 
                         LETTERFOUND=true
-                     
                 fi 
     done 
     
@@ -77,20 +57,30 @@ function checkGuess(){
            LETTERFOUND=false
   else 
         GUESSEDWORD+="_"
-      
     fi  
-   
 done 
 
-# displays results of user's guess 
+# displays results of user's guess FIX THE BELOW LOGIC IT IS MESSED UP!!!
         sleep 1
-        if [[ $RANDOMWORD == *$GUESS* ]]
+        for guess in $GUESSES
+            do  
+
+        if [[ $RANDOMWORD == *$GUESS* && guess != $GUESS]];
             then 
-            echo "${GUESS} IS in the word."
+                echo "${GUESS} IS in the word."
             else 
-            echo "${GUESS} is NOT in the word."
-            ((CHANCES--))
+                echo "${GUESS} is NOT in the word."
+                ((CHANCES--))
+                drawHangman
         fi 
+        while [[ guess == $GUESS ]]; 
+            do 
+                echo "You have already guessed ${GUESS}. Please choose another letter."
+            done 
+        done 
+
+     
+                
 
         #logic - user guesses word
         if [[ $GUESSEDWORD == $RANDOMWORD ]]
@@ -103,7 +93,7 @@ done
         if [[ $CHANCES == 0 ]]
             then 
                 echo "You have no guesses remaining. You lose! The word was ${RANDOMWORD}."
-                drawHangmanFigure
+                drawHangman
                 playAgain
         fi  
         
@@ -116,8 +106,8 @@ done
         checkGuess
 }
 
-#fix the figurine logic 
-function drawHangmanFigure(){
+#function - draws the hangman after each incorrect guess  
+function drawHangman(){
     if [[ $CHANCES == 7 ]]; 
         then 
             echo "  +---+"
@@ -193,25 +183,28 @@ function drawHangmanFigure(){
             echo "========="
     fi 
 }
-# function play(){
-#     read RESPONSE
-#     RESPONSE=${RESPONSE^^}
-# if [[ $RESPONSE == "YES" ]]
-#     then 
-#      
-#         startGame
-# elif [[ $RESPONSE == "NO" ]]
-#     then 
-#         sleep 1 
-#         echo "Maybe later! Bye!"
 
-# else 
-#     sleep 1 
-#     echo "I did not understand your response. Please type YES or NO"
-#     play 
-# fi
+#function - play again logic once user completes game 
+function playAgain(){
+    echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
+    read RESPONSE 
+    RESPONSE=${RESPONSE^^}
+    if [[ $RESPONSE == "PLAY" ]]
+        then 
+            startGame
+    elif [[ $RESPONSE == "HOME" ]]
+        then 
+            sleep 1 
+            ./BashKingdomI.sh
+    fi 
 
-# }
+    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" ]];
+        do 
+            echo "I did not understand your response. Please type PLAY or HOME"
+            read RESPONSE
+            RESPONSE=${RESPONSE^^}   
+        done 
+}
 
 #Game intro 
 echo "You chose Hangman!"
