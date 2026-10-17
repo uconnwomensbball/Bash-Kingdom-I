@@ -6,4 +6,7 @@ To play, follow these steps:
 1) download this repository to your computer and save it somewhere conspicuous
 2) open your terminal
 3) navigate to the folder "Bash Kingdom I"
-4) once you are in that folder, type ./BashKingdomI.sh and a menu in the terminal should appear, prompting you to select a game 
+4) once you are in that folder, type ./BashKingdomI.sh and a menu in the terminal should appear, prompting you to select a game
+
+<p>JDJD Codes</p>
+      
