@@ -40,13 +40,13 @@ function checkGuess(){
             then 
             ((GUESSES--))
             checkifZeroGuesses
-            echo "Your guess is too high! You have $GUESSES guess(es) remaining."
+            echo "Your guess is too high! You have $GUESSES guess(es) remaining. What is your next guess?"
             checkGuess
         elif [[ $GUESS -lt $RANDOMNUM ]]
             then 
             ((GUESSES--))
             checkifZeroGuesses
-            echo "Your guess is too low! You have $GUESSES guess(es) remaining."
+            echo "Your guess is too low! You have $GUESSES guess(es) remaining. What is your next guess?"
             checkGuess
         elif [[ $GUESS -eq $RANDOMNUM ]] 
             then 
@@ -111,7 +111,7 @@ function playAgain(){
             GUESSES=6
             ROUND=1
             startGame
-    elif [[ $RESPONSE == "HOME"]]; 
+    elif [[ $RESPONSE == "HOME" ]]; 
         then 
             ./BashKingdomI.sh
     fi 
