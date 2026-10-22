@@ -51,6 +51,7 @@ function checkGuess(){
         elif [[ $GUESS -eq $RANDOMNUM ]] 
             then 
             echo "You guessed right--the number was $RANDOMNUM!"
+            sleep 1
             ((USERWONROUNDS++))
             nextRound
         else 
@@ -67,7 +68,6 @@ function nextRound(){
     checkRounds
     echo "You have won $USERWONROUNDS out of $ROUND rounds."
     sleep 1 
-    #there is an issue here where ROUND isn't adding and there is a syntax error 
     ((ROUND++))
     echo "This is round $ROUND."
     echo "I will think of a number between 1 and 100. You have 6 chances to guess the number correctly. What is your first guess?"
@@ -116,10 +116,11 @@ function playAgain(){
             ./BashKingdomI.sh
     fi 
 
-    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" ]]; 
+    while [[ $RESPONSE != "PLAY" || $RESPONSE != "HOME" ]]; 
         do 
             echo "I did not understand your response. Please type PLAY or HOME"
-            read RESPONSE 
+            read RESPONSE
+            RESPONSE=${RESPONSE^^} 
         done 
 }
 

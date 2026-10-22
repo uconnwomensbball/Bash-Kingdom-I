@@ -1,7 +1,6 @@
 #!/bin/bash 
-#T2D: Make game more complicated--must add computer 
-#T2D: add cool header look for all games? 
 #T2D: I think there is a log issue with the aces 
+#T2D: The rounds are not being updated correctly 
 
 #Variables 
 DECK=(1 2 3 4 5 6 7 8 9 10 "JACK" "QUEEN" "KING" "ACE")
@@ -20,6 +19,7 @@ function startGame(){
     sleep 2 
     echo "Your goal is to get as close to 21 as possible without going over."
     sleep 2 
+    echo "If the computer gets closer to 21 than you without going over, the computer wins the round."
     gameLogic
 }
 
@@ -34,23 +34,19 @@ function gameLogic(){
     PLAYERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
     COMPUTERCARDS=()
     COMPUTERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
-    COMPUTERSCHOICES=("HIT" "STAY")
-    COMPUTERSCHOICE=${COMPUTERSCHOICES[$(( RANDOM % ${#COMPUTERSCHOICES[@]}))]}
+    COMPUTERCHOICES=("HIT" "STAY")
+    COMPUTERCHOICE=${COMPUTERCHOICES[$(( RANDOM % ${#COMPUTERCHOICES[@]}))]}
+
     sleep 2 
     echo "This is Round $ROUND."
     sleep 2 
+
+#computer's decision on whether to HIT or STAY
     echo "The computer drew ${COMPUTERCARDS[0]}." 
     sleep 2 
-    echo "The computer chose to $COMPUTERSCHOICE."
+    echo "The computer chose to $COMPUTERCHOICE."
 
-#T2D: Need to figure out the logic with calculating the computer's hand 
-if [[ $COMPUTERSCHOICE == "HIT" ]];
-    then 
-    COMPUTERCARDS+=( "$(getRandomCard)" )
-    fi 
-else 
-
-
+#logic for user's decision on whether to HIT or STAY
     sleep 2 
     echo "You drew ${PLAYERCARDS[0]}."
     sleep 1 
@@ -58,37 +54,108 @@ else
     read RESPONSE
     RESPONSE=${RESPONSE^^}
 
+while [[ $RESPONSE != "HIT" && $RESPONSE != "STAY" ]];
+    do
+       echo "I did not understand your response. Please type HIT or STAY"
+       read RESPONSE 
+       RESPONSE=${RESPONSE^^}
+    done 
+
 if [[ $RESPONSE == "HIT" ]]
     then 
-    PLAYERCARDS+=( "$(getRandomCard)" )
-    sleep 1 
-    echo "You drew ${PLAYERCARDS[2]}."
-    sleep 1 
-    echo "Your hidden card was ${PLAYERCARDS[1]}."
-    sleep 1 
-    echo "Your cards: ${PLAYERCARDS[@]}"
-    calculateTotal
+        PLAYERCARDS+=( "$(getRandomCard)" )
+        sleep 1
+        echo "You chose to HIT."
+        sleep 1 
+        echo "You drew ${PLAYERCARDS[2]}."
+        sleep 1 
+        echo "Your hidden card was ${PLAYERCARDS[1]}."
+        sleep 1 
+        echo "Your cards: ${PLAYERCARDS[@]}"
+        calculatePlayerTotal
     fi 
 
 if [[ $RESPONSE == "STAY" ]]
     then 
+        echo "You chose to STAY"
+        sleep 1 
         echo "Your hidden card was ${PLAYERCARDS[1]}."
         sleep 1 
         echo "Your cards: ${PLAYERCARDS[@]}"
-        calculateTotal 
+        calculatePlayerTotal 
     fi 
+
+
+#logic for computer's decision on whether to HIT or STAY
+if [[ $COMPUTERCHOICE == "HIT" ]];
+    then 
+        COMPUTERCARDS+=( "$(getRandomCard)" )
+        sleep 1 
+        echo "The computer drew ${COMPUTERCARDS[2]}."
+        sleep 1 
+        echo "The computer's hidden card was ${COMPUTERCARDS[1]}."
+        sleep 1 
+        echo "Computer's cards: ${COMPUTERCARDS[@]}"
+        calculateComputerTotal
+    fi 
+
+if [[ $COMPUTERCHOICE == "STAY" ]];
+    then 
+        echo "The computer's hidden card was ${COMPUTERCARDS[1]}."
+        sleep 1 
+        echo "Computer's cards: ${COMPUTERCARDS[@]}"
+        calculateComputerTotal 
+    fi 
+
+#totals announced 
+    echo "The total of your cards is $PLAYERTOTAL." 
+    sleep 1 
+    echo "The total of the computer's cards is $COMPUTERTOTAL"
+    sleep 1 
+
+     if (( $PLAYERTOTAL > 21 && $COMPUTERTOTAL <= 21 )); 
+        then 
+            echo "The total of your cards is greater than 21 and the total of the computer's cards is less than or equal to 21. You lose!"
+            ((USERLOSTROUNDS++))
+    elif (( $PLAYERTOTAL > 21 && $COMPUTERTOTAL > 21 ));
+        then 
+            echo "You and the computer both went over 21. You lose!"
+            ((USERLOSTROUNDS++))
+    elif (( $PLAYERTOTAL <= 21 && $COMPUTERTOTAL > 21 ));
+        then 
+            echo "The total of your cards is less than 21 and the total of the computer's cards is greater than 21. You win!"
+            ((USERWONROUNDS++))
+    elif (( $PLAYERTOTAL <= 21 && $COMPUTERTOTAL <=21 ));
+        then 
+            if (( 21 - $PLAYERTOTAL < 21 - $COMPUTERTOTAL ));
+                then 
+                    echo "The total of your cards is closer to 21 than the computer. You win!" 
+                    ((USERWONROUNDS++))
+            elif (( 21 - $PLAYERTOTAL > 21 - $COMPUTERTOTAL ));
+                then 
+                    echo "The total of the computer's cards is closer to 21 than you. You lose!"
+                    ((USERLOSTROUNDS++))
+            else 
+                echo "The total of your cards and the computer's cards is the same! You lose!"
+            fi 
+     fi 
+
+     ((ROUND++))
+     sleep 1 
+     checkRounds 
 }
 
-#function - calculates total of user's cards 
-function calculateTotal(){
+#function - calculates total of user's and computer's cards 
+function calculatePlayerTotal(){
     PLAYERTOTAL=0
+    
     for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
         do 
             if [[ ${PLAYERCARDS[$i]} == "JACK" || ${PLAYERCARDS[$i]} == "QUEEN" || ${PLAYERCARDS[$i]} == "KING" ]]
             then 
-            (( PLAYERTOTAL+=10 ))
+                (( PLAYERTOTAL+=10 ))
             else 
-            (( PLAYERTOTAL+=${PLAYERCARDS[$i]} ))
+                (( PLAYERTOTAL+=${PLAYERCARDS[$i]} ))
             fi
         done  
         
@@ -104,36 +171,51 @@ function calculateTotal(){
                     fi 
             fi
         done  
-     
-     echo "The total of your cards is $PLAYERTOTAL." 
-     sleep 1 
 
-     if [[ $PLAYERTOTAL > 21 ]]
-        then 
-            echo "The total of your cards is greater than 21. You lose!"
-            ((USERLOSTROUNDS++))
-        else
-            echo "The total of your cards is less than or equal to 21. You win!" 
-            ((USERWONROUNDS++))
-     fi 
-     ((ROUND++))
-     sleep 1 
-     checkRounds 
+}
+
+#calculate computer total - figure out how to make this more DRY 
+function calculateComputerTotal(){
+    COMPUTERTOTAL=0
+    
+    for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
+        do 
+            if [[ ${COMPUTERCARDS[$i]} == "JACK" || ${COMPUTERCARDS[$i]} == "QUEEN" || ${COMPUTERCARDS[$i]} == "KING" ]]
+            then 
+                (( COMPUTERTOTAL+=10 ))
+            else 
+                (( COMPUTERTOTAL+=${COMPUTERCARDS[$i]} ))
+            fi
+        done  
+        
+      for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
+        do 
+            if [[ ${COMPUTERCARDS[$i]} == "ACE" ]]
+                then 
+                    if (( $COMPUTERSCORE + 11 > 21 ))
+                        then 
+                            (( COMPUTERTOTAL+=1 ))
+                    else 
+                        (( COMPUTERTOTAL+=11 ))
+                    fi 
+            fi
+        done  
+     
 }
 
 #function - checks how many rounds user has won/lost 
 function checkRounds(){
     if [[ $USERWONROUNDS == 3 ]];
         then 
-            echo "You won 3 out of 5 rounds!
+            echo "You won 3 out of 5 rounds!"
             playAgain
-    fi 
-    
-    if [[ $USERLOSTROUNDS == 3 ]];
+    elif [[ $USERLOSTROUNDS == 3 ]];
         then 
-            echo "You lost 3 out of 5 rounds!
+            echo "You lost 3 out of 5 rounds!"
             playAgain
-    fi 
+    else 
+        "You have won $USERWONROUNDS out of $ROUND rounds."
+    fi  
     
     sleep 1
     gameLogic
