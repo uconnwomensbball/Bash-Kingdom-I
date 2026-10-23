@@ -1,6 +1,4 @@
 #!/bin/bash 
-#T2D: I think there is a log issue with the aces 
-#T2D: The rounds are not being updated correctly 
 
 #Variables 
 DECK=(1 2 3 4 5 6 7 8 9 10 "JACK" "QUEEN" "KING" "ACE")
@@ -20,10 +18,12 @@ function startGame(){
     echo "Your goal is to get as close to 21 as possible without going over."
     sleep 2 
     echo "If the computer gets closer to 21 than you without going over, the computer wins the round."
+    sleep 2 
+    echo "Non-numbered cards have the following values: JACK - 10 QUEEN - 11 KING - 12 ACE - 1 if it will cause you to go over 21, otherwise 11."
     gameLogic
 }
 
-#function - draws random cards 
+#function - draws random cards for user and computer 
 function getRandomCard(){
     echo ${DECK[$(( RANDOM % ${#DECK[@]}))]}
 }
@@ -46,7 +46,7 @@ function gameLogic(){
     sleep 2 
     echo "The computer chose to $COMPUTERCHOICE."
 
-#logic for user's decision on whether to HIT or STAY
+#logic for user's decision to HIT or STAY
     sleep 2 
     echo "You drew ${PLAYERCARDS[0]}."
     sleep 1 
@@ -85,7 +85,6 @@ if [[ $RESPONSE == "STAY" ]]
         calculatePlayerTotal 
     fi 
 
-
 #logic for computer's decision on whether to HIT or STAY
 if [[ $COMPUTERCHOICE == "HIT" ]];
     then 
@@ -107,12 +106,13 @@ if [[ $COMPUTERCHOICE == "STAY" ]];
         calculateComputerTotal 
     fi 
 
-#totals announced 
+#totals announced in terminal 
     echo "The total of your cards is $PLAYERTOTAL." 
     sleep 1 
     echo "The total of the computer's cards is $COMPUTERTOTAL"
     sleep 1 
 
+#logic for determining who won the round 
      if (( $PLAYERTOTAL > 21 && $COMPUTERTOTAL <= 21 )); 
         then 
             echo "The total of your cards is greater than 21 and the total of the computer's cards is less than or equal to 21. You lose!"
@@ -140,12 +140,11 @@ if [[ $COMPUTERCHOICE == "STAY" ]];
             fi 
      fi 
 
-     ((ROUND++))
      sleep 1 
      checkRounds 
 }
 
-#function - calculates total of user's and computer's cards 
+#function - calculates total of user's cards 
 function calculatePlayerTotal(){
     PLAYERTOTAL=0
     
@@ -159,7 +158,7 @@ function calculatePlayerTotal(){
             fi
         done  
         
-      for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
+    for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
         do 
             if [[ ${PLAYERCARDS[$i]} == "ACE" ]]
                 then 
@@ -171,28 +170,27 @@ function calculatePlayerTotal(){
                     fi 
             fi
         done  
-
 }
 
-#calculate computer total - figure out how to make this more DRY 
+#function - calculate total of computer's cards 
 function calculateComputerTotal(){
     COMPUTERTOTAL=0
     
     for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
         do 
             if [[ ${COMPUTERCARDS[$i]} == "JACK" || ${COMPUTERCARDS[$i]} == "QUEEN" || ${COMPUTERCARDS[$i]} == "KING" ]]
-            then 
-                (( COMPUTERTOTAL+=10 ))
+                then 
+                    (( COMPUTERTOTAL+=10 ))
             else 
                 (( COMPUTERTOTAL+=${COMPUTERCARDS[$i]} ))
             fi
         done  
         
-      for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
+    for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
         do 
             if [[ ${COMPUTERCARDS[$i]} == "ACE" ]]
                 then 
-                    if (( $COMPUTERSCORE + 11 > 21 ))
+                    if (( $COMPUTERTOTAL + 11 > 21 ))
                         then 
                             (( COMPUTERTOTAL+=1 ))
                     else 
@@ -200,7 +198,6 @@ function calculateComputerTotal(){
                     fi 
             fi
         done  
-     
 }
 
 #function - checks how many rounds user has won/lost 
@@ -214,40 +211,39 @@ function checkRounds(){
             echo "You lost 3 out of 5 rounds!"
             playAgain
     else 
-        "You have won $USERWONROUNDS out of $ROUND rounds."
-    fi  
-    
+        echo "You have won $USERWONROUNDS out of $ROUND rounds."
+    fi
+
+    ((ROUND++))
     sleep 1
     gameLogic
 }
 
-#function - resets game and checks whether user would like to play again 
+#function - checks whether user would like to play again and resets game 
 function playAgain(){
     echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
     
-if [[ $RESPONSE == "PLAY" ]]
-    then 
-       PLAYERCARDS=()
-       PLAYERTOTAL=0
-       ROUND=1
-       USERWONROUNDS=0
-       USERLOSTROUNDS=0
-        startGame
-elif [[ $RESPONSE == "HOME" ]]
-    then 
-       ./BashKingdomI.sh
-fi 
+    if [[ $RESPONSE == "PLAY" ]]
+        then 
+            PLAYERCARDS=()
+            PLAYERTOTAL=0
+            ROUND=1
+            USERWONROUNDS=0
+            USERLOSTROUNDS=0
+            startGame
+    elif [[ $RESPONSE == "HOME" ]]
+        then 
+            ./BashKingdomI.sh
+    fi 
 
-while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]]
-    do 
-        echo "I did not understand your response. Please type YES or NO"
-        RESPONSE=${RESPONSE^^}
-        read RESPONSE
-    done
-
-
+    while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]]
+        do 
+            echo "I did not understand your response. Please type YES or NO"
+            RESPONSE=${RESPONSE^^}
+            read RESPONSE
+        done
 }
 
 #Game intro 
