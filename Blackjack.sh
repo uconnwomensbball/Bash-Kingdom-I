@@ -162,7 +162,7 @@ function calculatePlayerTotal(){
         do 
             if [[ ${PLAYERCARDS[$i]} == "ACE" ]]
                 then 
-                    if (( $PLAYERSCORE + 11 > 21 ))
+                    if (( $PLAYERTOTAL + 11 > 21 ))
                         then 
                             (( PLAYERTOTAL+=1 ))
                     else 
