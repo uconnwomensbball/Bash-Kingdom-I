@@ -16,7 +16,7 @@ function getRandomDice(){
     echo ${DICE[$(( RANDOM % ${#DICE[@]}))]}
 }
 
-#function - starts the game 
+#function - starts the game/ give game instructions to user  
 function startGame(){
     sleep 1
     echo "You and the computer will each role 2 dice per round and will pick a special ability at the beginning of each round."
@@ -39,16 +39,28 @@ function startGame(){
 }
 
 function playGame(){
+    #switches computer going first every round 
     COMPUTERGOESFIRST=false
+    if [[ $ROUND > 1 && $COMPUTERGOESFIRST == false ]]; 
+        then 
+            COMPUTERGOESFIRST=true
+    else 
+        COMPUTERGOESFIRST=false
+    fi 
+
+    COMPUTERSCORE=0
+    USERSCORE=0
     PLAYERDICE=( $(getRandomDice) $(getRandomDice) )
     COMPUTERDICE=( $(getRandomDice) $(getRandomDice) )
     sleep 1 
-    echo "This is round $ROUND."
+    echo "This is Round $ROUND."
     sleep 1 
 
     #logic for when user goes first 
     if [[ $COMPUTERGOESFIRST == false ]];
         then 
+            echo "You will go first this round."
+            sleep 1 
             echo "Which special ability will you use this round? Enter the number of the ability:"
             sleep 1 
             echo "1. Reroll 1 dice"
@@ -63,11 +75,12 @@ function playGame(){
     while [[ $USERABILITYNUM != 1 && $USERABILITYNUM != 2 && $USERABILITYNUM != 3 ]];
         do 
             echo "Please enter either 1, 2, or 3."
-            read USERABILITY 
+            read USERABILITYNUM 
         done 
     COMPUTERABILITYNUM=$(( RANDOM % ${#ABILITIES[@]} ))
     elif [[ $COMPUTERGOESFIRST == true ]];
         then 
+            echo "The computer will go first this round."
             COMPUTERABILITYNUM=$(( RANDOM % ${#ABILITIES[@]} ))
             echo "The computer chose ${ABILITIES[$COMPUTERABILITYNUM]}." 
             sleep 1
@@ -77,8 +90,8 @@ function playGame(){
             echo "${AVAILABLEUSERABILITIES[@]}"
             read USERABILITYNUM
    #while loop to check whether user has entered 1, 2, or 3
-   #fix this! IT IS NOT RIGHT! 
-    while [[ $AVAILABLEUSERABILITIES != 1 && $AVAILABLEUSERABILITIES != 2 && $AVAILABLEUSERABILITIES != 3 ]];
+   #fix this! IT IS NOT RIGHT! Need to isolate indexes of available abilities 
+    while [[ $USERABILITYNUM != 1 && $USERABILITYNUM != 2 && $USERABILITYNUM != 3 ]];
         do 
             echo "Please enter either 1, 2, or 3."
             read USERABILITYNUM 
@@ -196,7 +209,7 @@ function computersturn(){
                     then 
                         echo "The computer's ${COMPUTERDICE[1]} was rerolled."
                         sleep 1 
-                        COMPUTERDICE=( "${COOMPUTERDICE[0]}" $(getRandomDice) )
+                        COMPUTERDICE=( "${COMPUTERDICE[0]}" $(getRandomDice) )
                         echo "These are the computer's new dice: ${COMPUTERDICE[@]}"
                 fi 
 #if computer selects Ability 2
@@ -230,9 +243,9 @@ function computersturn(){
                  
                     echo "The computer switched your ${PLAYERDICE[1]} with its ${COMPUTERDICE[1]}."
                     sleep 1 
-                    echo "The computer's dice are now $NEWCOMPUTERDICE."
+                    echo "The computer's dice are now $NEWCOMPUTERDICE[@]."
                     sleep 1 
-                    echo "Your dice are now $NEWPLAYERDICE."
+                    echo "Your dice are now $NEWPLAYERDICE[@]."
             fi 
 
     fi 
@@ -245,20 +258,24 @@ function calculateScores(){
     (( USERSCORE+=$(( ${PLAYERDICE[0]} + ${PLAYERDICE[1]} )) )) 
 
     echo "After using ${ABILITIES[$COMPUTERABILITYNUM]}, the computer's score is $COMPUTERSCORE."
+    sleep 1 
     echo "After using ${ABILITIES[$USERABILITYNUM - 1]}, your score is $USERSCORE."
+    sleep 1 
 
     if [[ $USERSCORE > $COMPUTERSCORE ]]; 
         then 
             echo "Your score is greater than the computer's--you win the round!"
-            (( $USERWONROUNDS++ ))
+            (( USERWONROUNDS++ ))
+       
     elif [[ $USERSCORE < $COMPUTERSCORE ]];
         then 
             echo "Your score is less than the computer's--you lose the round!"
-            (( $USERLOSTROUNDS++ ))
+            (( USERLOSTROUNDS++ ))
+              
     elif [[ $USERSCORE == $COMPUTERSCORE ]]; 
         then 
             echo "Your score is not greater than the computer's--you lose the round!"
-            (( $USERLOSTROUNDS++ ))
+            (( USERLOSTROUNDS++ ))
     fi 
 
     if [[ $USERWONROUNDS == 3 ]]; 
@@ -273,7 +290,7 @@ function calculateScores(){
             playAgain
     fi 
 
-    (( $ROUND++ ))
+    (( ROUND++ ))
     playGame
 }
 
