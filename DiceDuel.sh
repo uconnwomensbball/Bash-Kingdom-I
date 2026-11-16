@@ -1,7 +1,5 @@
 #!/bin/bash 
 
-#Make it so that you can't pick the same ability -- take turns with who goes first 
-
 #variables 
 ROUND=1
 USERWONROUNDS=0
@@ -16,7 +14,7 @@ function getRandomDice(){
     echo ${DICE[$(( RANDOM % ${#DICE[@]}))]}
 }
 
-#function - starts the game/ give game instructions to user  
+#function - starts the game/gives game instructions to user  
 function startGame(){
     sleep 1
     echo "You and the computer will each role 2 dice per round and will pick a special ability at the beginning of each round."
@@ -77,7 +75,13 @@ function playGame(){
             echo "Please enter either 1, 2, or 3."
             read USERABILITYNUM 
         done 
-    COMPUTERABILITYNUM=$(( RANDOM % ${#ABILITIES[@]} ))
+
+    #Only allows computer to select an ability not chosen by the user 
+    AVAILABLECOMPUTERABILITIES=("${ABILITIES[@]:0:$USERABILITYNUM}"
+                                "${ABILITIES[@]:$((USERABILITYNUM + 1))}")
+
+    COMPUTERABILITYNUM=$(( RANDOM % ${#AVAILABLECOMPUTERABILITIES[@]} ))
+   
     elif [[ $COMPUTERGOESFIRST == true ]];
         then 
             echo "The computer will go first this round."
@@ -89,11 +93,26 @@ function playGame(){
             echo "Which special ability will you use this round? Enter the number of the ability:"
             echo "${AVAILABLEUSERABILITIES[@]}"
             read USERABILITYNUM
-   #while loop to check whether user has entered 1, 2, or 3
-   #fix this! IT IS NOT RIGHT! Need to isolate indexes of available abilities 
-    while [[ $USERABILITYNUM != 1 && $USERABILITYNUM != 2 && $USERABILITYNUM != 3 ]];
+   #T2D: create a while loop to check whether user has inputted numbers, not letters
+   #move this check to a function to validate? Issue is that if user inputs the num for computer ability, then does non numbers, it passes these checks
+   while [[ ! $USERABILITYNUM =~ ^[123]$ || $USERABILITYNUM < 1 || $USERABILITYNUM > 3 ]]; 
         do 
-            echo "Please enter either 1, 2, or 3."
+            echo "Please enter a number from 1 to 3."
+            read USERABILITYNUM 
+        done 
+   #while loop to check whether user has entered 1, 2, or 3 and not the ability chosen by the computer 
+    while (( USERABILITYNUM == COMPUTERABILITYNUM + 1 ));
+        do 
+            if [[ $COMPUTERABILITYNUM == 0 ]];
+                then 
+                echo "The computer already chose that ability. You must enter either 2 or 3."
+            elif [[ $COMPUTERABILITYNUM == 1 ]]; 
+                then 
+                echo "The computer already chose that ability. You must enter either 1 or 3."
+            elif [[ $COMPUTERABILITYNUM == 2 ]];
+                then 
+                echo "The computer already chose that ability. You must enter either 1 or 2."
+            fi 
             read USERABILITYNUM 
         done 
     fi 
@@ -177,7 +196,7 @@ function playGame(){
                 elif [[ $RANDOMUSERCHOICE == 2 ]];
                     then 
                         NEWCOMPUTERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
-                        NEWUSERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
+                        NEWPLAYERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
                     
                         echo "Your ${PLAYERDICE[0]} was switched with computer's ${COMPUTERDICE[0]}."
                         sleep 1 
@@ -243,9 +262,9 @@ function computersturn(){
                  
                     echo "The computer switched your ${PLAYERDICE[1]} with its ${COMPUTERDICE[1]}."
                     sleep 1 
-                    echo "The computer's dice are now $NEWCOMPUTERDICE[@]."
+                    echo "The computer's dice are now ${NEWCOMPUTERDICE[@]}."
                     sleep 1 
-                    echo "Your dice are now $NEWPLAYERDICE[@]."
+                    echo "Your dice are now ${NEWPLAYERDICE[@]}."
             fi 
 
     fi 
