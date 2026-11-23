@@ -8,6 +8,7 @@ DICE=(1 2 3 4 5 6)
 ABILITIES=("1. Reroll one dice" "2. Randomly add +2 or -1 to score" "3. Switch one rolled dice with opponent")
 COMPUTERSCORE=0
 USERSCORE=0
+COMPUTERGOESFIRST=false
 
 #function - generates random dice 
 function getRandomDice(){
@@ -36,9 +37,9 @@ function startGame(){
     playGame
 }
 
+#function - core game logic 
 function playGame(){
     #switches computer going first every round 
-    COMPUTERGOESFIRST=false
     if [[ $ROUND > 1 && $COMPUTERGOESFIRST == false ]]; 
         then 
             COMPUTERGOESFIRST=true
@@ -50,6 +51,8 @@ function playGame(){
     USERSCORE=0
     PLAYERDICE=( $(getRandomDice) $(getRandomDice) )
     COMPUTERDICE=( $(getRandomDice) $(getRandomDice) )
+    NEWPLAYERDICE=()
+    NEWCOMPUTERDICE=()
     sleep 1 
     echo "This is Round $ROUND."
     sleep 1 
@@ -76,10 +79,10 @@ function playGame(){
             read USERABILITYNUM 
         done 
 
-    #Only allows computer to select an ability not chosen by the user 
-    AVAILABLECOMPUTERABILITIES=("${ABILITIES[@]:0:$USERABILITYNUM}"
-                                "${ABILITIES[@]:$((USERABILITYNUM + 1))}")
-
+    #allows computer to only select an ability not chosen by the user 
+    AVAILABLECOMPUTERABILITIES=("${ABILITIES[@]:0:$USERABILITYNUM-1}"
+                                "${ABILITIES[@]:$((USERABILITYNUM))}")
+  
     COMPUTERABILITYNUM=$(( RANDOM % ${#AVAILABLECOMPUTERABILITIES[@]} ))
    
     elif [[ $COMPUTERGOESFIRST == true ]];
@@ -92,37 +95,23 @@ function playGame(){
                                     "${ABILITIES[@]:$((COMPUTERABILITYNUM + 1))}")
             echo "Which special ability will you use this round? Enter the number of the ability:"
             echo "${AVAILABLEUSERABILITIES[@]}"
-            read USERABILITYNUM
-   #T2D: create a while loop to check whether user has inputted numbers, not letters
-   #move this check to a function to validate? Issue is that if user inputs the num for computer ability, then does non numbers, it passes these checks
-   while [[ ! $USERABILITYNUM =~ ^[123]$ || $USERABILITYNUM < 1 || $USERABILITYNUM > 3 ]]; 
-        do 
-            echo "Please enter a number from 1 to 3."
-            read USERABILITYNUM 
-        done 
-   #while loop to check whether user has entered 1, 2, or 3 and not the ability chosen by the computer 
-    while (( USERABILITYNUM == COMPUTERABILITYNUM + 1 ));
-        do 
-            if [[ $COMPUTERABILITYNUM == 0 ]];
-                then 
-                echo "The computer already chose that ability. You must enter either 2 or 3."
-            elif [[ $COMPUTERABILITYNUM == 1 ]]; 
-                then 
-                echo "The computer already chose that ability. You must enter either 1 or 3."
-            elif [[ $COMPUTERABILITYNUM == 2 ]];
-                then 
-                echo "The computer already chose that ability. You must enter either 1 or 2."
-            fi 
-            read USERABILITYNUM 
-        done 
-    fi 
+            
+            passedChecks=false
+            while [[ $passedChecks == false ]];
+                do 
+                    read USERABILITYNUM
+                    validateUserInput
+                done 
 
+    fi 
     sleep 1 
     echo "You chose ${ABILITIES[$USERABILITYNUM -1]}"
     #add in logic here where the computer can only choose what you didn't choose
-    sleep 1  
-    echo "The computer chose ${ABILITIES[$COMPUTERABILITYNUM]}"
-
+    sleep 1 
+    if [[ $COMPUTERGOESFIRST == false ]];
+        then   
+            echo "The computer chose ${ABILITIES[$COMPUTERABILITYNUM]}"
+    fi 
     echo "Your first roll: ${PLAYERDICE[0]}"
     sleep 2 
     echo "The computer's first roll: ${COMPUTERDICE[0]}"
@@ -150,6 +139,42 @@ function playGame(){
     fi 
 
 }
+
+function validateUserInput(){
+  passedCheckOne=false
+  passedCheckTwo=false
+
+  #check whether user has entered 1, 2, or 3
+  if [[ ! $USERABILITYNUM =~ ^[123]$ || $USERABILITYNUM < 1 || $USERABILITYNUM > 3 ]]; 
+        then 
+            echo "Please enter a number from 1 to 3."
+  else 
+        passedCheckOne=true 
+    fi  
+
+  if (( USERABILITYNUM == COMPUTERABILITYNUM + 1 ));
+        then 
+            if [[ $COMPUTERABILITYNUM == 0 ]];
+                then 
+                echo "The computer already chose that ability. You must enter either 2 or 3."
+            elif [[ $COMPUTERABILITYNUM == 1 ]]; 
+                then 
+                echo "The computer already chose that ability. You must enter either 1 or 3."
+            elif [[ $COMPUTERABILITYNUM == 2 ]];
+                then 
+                echo "The computer already chose that ability. You must enter either 1 or 2."
+            fi
+    else 
+        passedCheckTwo=true 
+    fi
+
+    #if both checks pass, passedChecks = true  
+   if [[ $passedCheckOne == true && $passedCheckTwo == true ]];
+        then 
+            passedChecks=true 
+        fi 
+}
+
 #function - handles user's turn 
     function usersturn(){
         USERCHOICE=(1 2)
@@ -186,7 +211,7 @@ function playGame(){
             then 
                 if [[ $RANDOMUSERCHOICE == 1 ]];
                     then 
-                        NEWUSERRDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
+                        NEWPLAYERRDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
                         NEWPCOMPUTERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
                         echo "Your ${PLAYERDICE[1]} was switched with computer's ${COMPUTERDICE[1]}."
                         sleep 1 
@@ -204,12 +229,10 @@ function playGame(){
                         sleep 1 
                         echo "Your dice are now ${NEWPLAYERDICE[@]}."
                 fi 
+                PLAYERDICE=("${NEWPLAYERDICE[@]}")
+                COMPUTERDICE=("${NEWCOMPUTERDICE[@]}")
         fi 
     }
-
-    #computer's ability randomly decided
-    #COMPUTERABILITYNUM=$(( RANDOM % ${#ABILITIES[@]} ))
-    
 
 #function - handles computer's turn 
 function computersturn(){
@@ -266,13 +289,13 @@ function computersturn(){
                     sleep 1 
                     echo "Your dice are now ${NEWPLAYERDICE[@]}."
             fi 
+              PLAYERDICE=("${NEWPLAYERDICE[@]}")
+              COMPUTERDICE=("${NEWCOMPUTERDICE[@]}")
 
     fi 
 }
   
 function calculateScores(){
-    # COMPUTERGOESFIRST=!$COMPUTERGOESFIRST
-
     (( COMPUTERSCORE+=$(( ${COMPUTERDICE[0]} + ${COMPUTERDICE[1]} )) )) 
     (( USERSCORE+=$(( ${PLAYERDICE[0]} + ${PLAYERDICE[1]} )) )) 
 
