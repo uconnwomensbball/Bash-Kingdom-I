@@ -19,7 +19,7 @@ function startGame(){
 #checks if the randomword was already guessed by user in prior round 
     for word in "${GUESSEDWORDS[@]}"
         do 
-            while [[ $word == "$RANDOMWORD" ]]; 
+            while [[ $word == $RANDOMWORD ]]; 
                 do 
                     RANDOMWORD=$(randomWord)
                 done 

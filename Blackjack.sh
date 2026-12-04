@@ -1,5 +1,6 @@
 #!/bin/bash 
-
+#IDEAS - if CPU's first card is 10 or more, make it only 30% likely to hit?
+#T2D - I think there is a bug where Queen and King equal 10 for player and computer totals 
 #Variables 
 DECK=(1 2 3 4 5 6 7 8 9 10 "JACK" "QUEEN" "KING" "ACE")
 ROUND=1
@@ -19,7 +20,7 @@ function startGame(){
     sleep 2 
     echo "If the computer gets closer to 21 than you without going over, the computer wins the round."
     sleep 2 
-    echo "Non-numbered cards have the following values: JACK - 10 QUEEN - 11 KING - 12 ACE - 1 if it will cause you to go over 21, otherwise 11."
+    echo "Non-numbered cards have the following values: JACK - 10 QUEEN - 11 KING - 12 ACE - 11 unless it will cause you to go over 21, then 1."
     gameLogic
 }
 
@@ -34,8 +35,19 @@ function gameLogic(){
     PLAYERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
     COMPUTERCARDS=()
     COMPUTERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
-    COMPUTERCHOICES=("HIT" "STAY")
-    COMPUTERCHOICE=${COMPUTERCHOICES[$(( RANDOM % ${#COMPUTERCHOICES[@]}))]}
+
+ case ${COMPUTERCARDS[0]} in
+    11|12|13|JACK|QUEEN|KING|ACE)
+        if (( RANDOM % 10 < 3 )); then
+            COMPUTERCHOICE="HIT"
+        else
+            COMPUTERCHOICE="STAY"
+        fi
+        ;;
+    *)
+        COMPUTERCHOICE="HIT"
+        ;;
+esac
 
     sleep 2 
     echo "This is Round $ROUND."
@@ -77,7 +89,7 @@ if [[ $RESPONSE == "HIT" ]]
 
 if [[ $RESPONSE == "STAY" ]]
     then 
-        echo "You chose to STAY"
+        echo "You chose to STAY."
         sleep 1 
         echo "Your hidden card was ${PLAYERCARDS[1]}."
         sleep 1 
@@ -109,7 +121,7 @@ if [[ $COMPUTERCHOICE == "STAY" ]];
 #totals announced in terminal 
     echo "The total of your cards is $PLAYERTOTAL." 
     sleep 1 
-    echo "The total of the computer's cards is $COMPUTERTOTAL"
+    echo "The total of the computer's cards is $COMPUTERTOTAL."
     sleep 1 
 
 #logic for determining who won the round 
@@ -204,11 +216,11 @@ function calculateComputerTotal(){
 function checkRounds(){
     if [[ $USERWONROUNDS == 3 ]];
         then 
-            echo "You won 3 out of 5 rounds!"
+            echo "You won 3 rounds!"
             playAgain
     elif [[ $USERLOSTROUNDS == 3 ]];
         then 
-            echo "You lost 3 out of 5 rounds!"
+            echo "You lost 3 rounds!"
             playAgain
     else 
         echo "You have won $USERWONROUNDS out of $ROUND rounds."
@@ -221,11 +233,11 @@ function checkRounds(){
 
 #function - checks whether user would like to play again and resets game 
 function playAgain(){
-    echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
+    echo "Would you like to play again or return to the home screen? Type PLAY, HOME or NO."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
     
-    if [[ $RESPONSE == "PLAY" ]]
+    if [[ $RESPONSE == "PLAY" ]];
         then 
             PLAYERCARDS=()
             PLAYERTOTAL=0
@@ -233,14 +245,18 @@ function playAgain(){
             USERWONROUNDS=0
             USERLOSTROUNDS=0
             startGame
-    elif [[ $RESPONSE == "HOME" ]]
+    elif [[ $RESPONSE == "HOME" ]];
         then 
             ./BashKingdomI.sh
+    elif [[ $RESPONSE == "NO" ]];
+        then 
+            echo "Okay! Bye!"
+            exit 
     fi 
 
-    while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]]
+    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "NO" ]]
         do 
-            echo "I did not understand your response. Please type YES or NO"
+            echo "I did not understand your response. Please type PLAY, HOME, or NO."
             RESPONSE=${RESPONSE^^}
             read RESPONSE
         done
