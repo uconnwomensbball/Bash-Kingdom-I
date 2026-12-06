@@ -1,13 +1,12 @@
 #!/bin/bash 
-#IDEAS - if CPU's first card is 10 or more, make it only 30% likely to hit?
-#T2D - I think there is a bug where Queen and King equal 10 for player and computer totals 
+
 #Variables 
 DECK=(1 2 3 4 5 6 7 8 9 10 "JACK" "QUEEN" "KING" "ACE")
 ROUND=1
 USERWONROUNDS=0
 USERLOSTROUNDS=0
 
-#function - begins game 
+#function - begins game; recites game instructions  
 function startGame(){
     sleep 1 
     echo "You must win 3 out of 5 rounds against the computer to win the game."
@@ -36,29 +35,31 @@ function gameLogic(){
     COMPUTERCARDS=()
     COMPUTERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
 
- case ${COMPUTERCARDS[0]} in
-    11|12|13|JACK|QUEEN|KING|ACE)
-        if (( RANDOM % 10 < 3 )); then
+#if the computer's first card is 11 or greater, there is only a 30% chance the computer will "HIT"; otherwise, the computer will always "HIT"
+    case ${COMPUTERCARDS[0]} in
+        11|12|13|JACK|QUEEN|KING|ACE)
+            if (( RANDOM % 10 < 3 )); then
+                COMPUTERCHOICE="HIT"
+            else
+                COMPUTERCHOICE="STAY"
+            fi
+            ;;
+        *)
             COMPUTERCHOICE="HIT"
-        else
-            COMPUTERCHOICE="STAY"
-        fi
-        ;;
-    *)
-        COMPUTERCHOICE="HIT"
-        ;;
-esac
+            ;;
+    esac
 
+#round announced in terminal 
     sleep 2 
     echo "This is Round $ROUND."
     sleep 2 
 
-#computer's decision on whether to HIT or STAY
+#computer's decision to HIT or STAY announced in terminal 
     echo "The computer drew ${COMPUTERCARDS[0]}." 
     sleep 2 
     echo "The computer chose to $COMPUTERCHOICE."
 
-#logic for user's decision to HIT or STAY
+#announces user's first card and asks user in terminal to HIT or STAY
     sleep 2 
     echo "You drew ${PLAYERCARDS[0]}."
     sleep 1 
@@ -66,57 +67,61 @@ esac
     read RESPONSE
     RESPONSE=${RESPONSE^^}
 
-while [[ $RESPONSE != "HIT" && $RESPONSE != "STAY" ]];
-    do
-       echo "I did not understand your response. Please type HIT or STAY"
-       read RESPONSE 
-       RESPONSE=${RESPONSE^^}
-    done 
+#logic for if user types something other than "HIT" or "STAY"
+    while [[ $RESPONSE != "HIT" && $RESPONSE != "STAY" ]];
+        do
+        echo "I did not understand your response. Please type HIT or STAY"
+        read RESPONSE 
+        RESPONSE=${RESPONSE^^}
+        done
 
-if [[ $RESPONSE == "HIT" ]]
-    then 
-        PLAYERCARDS+=( "$(getRandomCard)" )
-        sleep 1
-        echo "You chose to HIT."
-        sleep 1 
-        echo "You drew ${PLAYERCARDS[2]}."
-        sleep 1 
-        echo "Your hidden card was ${PLAYERCARDS[1]}."
-        sleep 1 
-        echo "Your cards: ${PLAYERCARDS[@]}"
-        calculatePlayerTotal
-    fi 
+#logic if user "HITs" 
+    if [[ $RESPONSE == "HIT" ]]
+        then 
+            PLAYERCARDS+=( "$(getRandomCard)" )
+            sleep 1
+            echo "You chose to HIT."
+            sleep 1 
+            echo "You drew ${PLAYERCARDS[2]}."
+            sleep 1 
+            echo "Your hidden card was ${PLAYERCARDS[1]}."
+            sleep 1 
+            echo "Your cards: ${PLAYERCARDS[@]}"
+            calculatePlayerTotal
+        fi 
 
-if [[ $RESPONSE == "STAY" ]]
-    then 
-        echo "You chose to STAY."
-        sleep 1 
-        echo "Your hidden card was ${PLAYERCARDS[1]}."
-        sleep 1 
-        echo "Your cards: ${PLAYERCARDS[@]}"
-        calculatePlayerTotal 
-    fi 
+#logic if user "STAYs"
+    if [[ $RESPONSE == "STAY" ]]
+        then 
+            echo "You chose to STAY."
+            sleep 1 
+            echo "Your hidden card was ${PLAYERCARDS[1]}."
+            sleep 1 
+            echo "Your cards: ${PLAYERCARDS[@]}"
+            calculatePlayerTotal 
+        fi 
 
-#logic for computer's decision on whether to HIT or STAY
-if [[ $COMPUTERCHOICE == "HIT" ]];
-    then 
-        COMPUTERCARDS+=( "$(getRandomCard)" )
-        sleep 1 
-        echo "The computer drew ${COMPUTERCARDS[2]}."
-        sleep 1 
-        echo "The computer's hidden card was ${COMPUTERCARDS[1]}."
-        sleep 1 
-        echo "Computer's cards: ${COMPUTERCARDS[@]}"
-        calculateComputerTotal
-    fi 
+#logic if computer "HITs"
+    if [[ $COMPUTERCHOICE == "HIT" ]];
+        then 
+            COMPUTERCARDS+=( "$(getRandomCard)" )
+            sleep 1 
+            echo "The computer drew ${COMPUTERCARDS[2]}."
+            sleep 1 
+            echo "The computer's hidden card was ${COMPUTERCARDS[1]}."
+            sleep 1 
+            echo "Computer's cards: ${COMPUTERCARDS[@]}"
+            calculateComputerTotal
+        fi 
 
-if [[ $COMPUTERCHOICE == "STAY" ]];
-    then 
-        echo "The computer's hidden card was ${COMPUTERCARDS[1]}."
-        sleep 1 
-        echo "Computer's cards: ${COMPUTERCARDS[@]}"
-        calculateComputerTotal 
-    fi 
+#logic if computer "STAYs"
+    if [[ $COMPUTERCHOICE == "STAY" ]];
+        then 
+            echo "The computer's hidden card was ${COMPUTERCARDS[1]}."
+            sleep 1 
+            echo "Computer's cards: ${COMPUTERCARDS[@]}"
+            calculateComputerTotal 
+        fi 
 
 #totals announced in terminal 
     echo "The total of your cards is $PLAYERTOTAL." 
@@ -125,7 +130,7 @@ if [[ $COMPUTERCHOICE == "STAY" ]];
     sleep 1 
 
 #logic for determining who won the round 
-     if (( $PLAYERTOTAL > 21 && $COMPUTERTOTAL <= 21 )); 
+    if (( $PLAYERTOTAL > 21 && $COMPUTERTOTAL <= 21 )); 
         then 
             echo "The total of your cards is greater than 21 and the total of the computer's cards is less than or equal to 21. You lose!"
             ((USERLOSTROUNDS++))
@@ -135,7 +140,7 @@ if [[ $COMPUTERCHOICE == "STAY" ]];
             ((USERLOSTROUNDS++))
     elif (( $PLAYERTOTAL <= 21 && $COMPUTERTOTAL > 21 ));
         then 
-            echo "The total of your cards is less than 21 and the total of the computer's cards is greater than 21. You win!"
+            echo "The total of your cards is less than or equal to 21 and the total of the computer's cards is greater than 21. You win!"
             ((USERWONROUNDS++))
     elif (( $PLAYERTOTAL <= 21 && $COMPUTERTOTAL <=21 ));
         then 
@@ -150,10 +155,10 @@ if [[ $COMPUTERCHOICE == "STAY" ]];
             else 
                 echo "The total of your cards and the computer's cards is the same! You lose!"
             fi 
-     fi 
+        fi 
 
-     sleep 1 
-     checkRounds 
+    sleep 1 
+    checkRounds 
 }
 
 #function - calculates total of user's cards 
@@ -162,53 +167,67 @@ function calculatePlayerTotal(){
     
     for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
         do 
-            if [[ ${PLAYERCARDS[$i]} == "JACK" || ${PLAYERCARDS[$i]} == "QUEEN" || ${PLAYERCARDS[$i]} == "KING" ]]
-            then 
-                (( PLAYERTOTAL+=10 ))
+            if [[ ${PLAYERCARDS[$i]} == "JACK" ]];
+                then 
+                    (( PLAYERTOTAL+=10 ))
+            elif [[ ${PLAYERCARDS[$i]} == "QUEEN" ]];
+                then 
+                    (( PLAYERTOTAL+=11))
+            elif [[ ${PLAYERCARDS[$i]} == "KING" ]];
+                then 
+                    ((PLAYERTOTAL+=12))
             else 
                 (( PLAYERTOTAL+=${PLAYERCARDS[$i]} ))
             fi
         done  
-        
+
+#separate check for any ACES in user's cards--must be done as separate loop in case hidden card is ACE 
     for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
         do 
-            if [[ ${PLAYERCARDS[$i]} == "ACE" ]]
+            if [[ ${PLAYERCARDS[$i]} == "ACE" ]];
                 then 
-                    if (( $PLAYERTOTAL + 11 > 21 ))
+                    if (( PLAYERTOTAL + 11 > 21 ))
                         then 
                             (( PLAYERTOTAL+=1 ))
                     else 
                         (( PLAYERTOTAL+=11 ))
                     fi 
-            fi
-        done  
+            fi 
+        done 
 }
 
 #function - calculate total of computer's cards 
 function calculateComputerTotal(){
     COMPUTERTOTAL=0
-    
+        
     for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
         do 
-            if [[ ${COMPUTERCARDS[$i]} == "JACK" || ${COMPUTERCARDS[$i]} == "QUEEN" || ${COMPUTERCARDS[$i]} == "KING" ]]
+            if [[ ${COMPUTERCARDS[$i]} == "JACK" ]]; 
                 then 
                     (( COMPUTERTOTAL+=10 ))
+            elif [[ ${COMPUTERCARDS[$i]} == "QUEEN" ]];
+                then 
+                    (( COMPUTERTOTAL+=11))
+            elif [[ ${COMPUTERCARDS[$i]} == "KING" ]];
+                then 
+                    (( COMPUTERTOTAL+=12 ))
             else 
                 (( COMPUTERTOTAL+=${COMPUTERCARDS[$i]} ))
             fi
         done  
-        
-    for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
+
+#separate check for any ACES in computer's cards--must be done as separate loop in case hidden card is ACE
+   for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
         do 
-            if [[ ${COMPUTERCARDS[$i]} == "ACE" ]]
+             if [[ ${COMPUTERCARDS[$i]} == "ACE" ]];
                 then 
                     if (( $COMPUTERTOTAL + 11 > 21 ))
                         then 
                             (( COMPUTERTOTAL+=1 ))
                     else 
                         (( COMPUTERTOTAL+=11 ))
-                    fi 
-            fi
+                    fi
+            fi  
         done  
 }
 
@@ -218,12 +237,14 @@ function checkRounds(){
         then 
             echo "You won 3 rounds!"
             playAgain
+            return 
     elif [[ $USERLOSTROUNDS == 3 ]];
         then 
             echo "You lost 3 rounds!"
             playAgain
+            return 
     else 
-        echo "You have won $USERWONROUNDS out of $ROUND rounds."
+        echo "You have won $USERWONROUNDS out of $ROUND round(s)."
     fi
 
     ((ROUND++))
@@ -231,9 +252,9 @@ function checkRounds(){
     gameLogic
 }
 
-#function - checks whether user would like to play again and resets game 
+#function - checks whether user would like to play again, return to home interface, or close BashKingdom I; also resets game 
 function playAgain(){
-    echo "Would you like to play again or return to the home screen? Type PLAY, HOME or NO."
+    echo "Would you like to play again, return to the home interface, or close BashKingdom? Type PLAY, HOME or CLOSE."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
     
@@ -248,17 +269,18 @@ function playAgain(){
     elif [[ $RESPONSE == "HOME" ]];
         then 
             ./BashKingdomI.sh
-    elif [[ $RESPONSE == "NO" ]];
+    elif [[ $RESPONSE == "CLOSE" ]];
         then 
-            echo "Okay! Bye!"
+            echo "Okay! See you next time!"
             exit 
     fi 
 
-    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "NO" ]]
+#logic for if user types something other than "PLAY", "HOME" or "CLOSE"
+    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "CLOSE" ]]
         do 
-            echo "I did not understand your response. Please type PLAY, HOME, or NO."
-            RESPONSE=${RESPONSE^^}
+            echo "I did not understand your response. Please type PLAY, HOME, or CLOSE."
             read RESPONSE
+            RESPONSE=${RESPONSE^^}
         done
 }
 
