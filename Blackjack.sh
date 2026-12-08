@@ -63,20 +63,20 @@ function gameLogic(){
     sleep 2 
     echo "You drew ${PLAYERCARDS[0]}."
     sleep 1 
-    echo "Would you like to hit or stay? Type HIT or STAY"
+    echo "Would you like to hit or stay? Type HIT or STAY."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
 
 #logic for if user types something other than "HIT" or "STAY"
     while [[ $RESPONSE != "HIT" && $RESPONSE != "STAY" ]];
         do
-        echo "I did not understand your response. Please type HIT or STAY"
-        read RESPONSE 
-        RESPONSE=${RESPONSE^^}
+            echo "I did not understand your response. Please type HIT or STAY."
+            read RESPONSE 
+            RESPONSE=${RESPONSE^^}
         done
 
 #logic if user "HITs" 
-    if [[ $RESPONSE == "HIT" ]]
+    if [[ $RESPONSE == "HIT" ]];
         then 
             PLAYERCARDS+=( "$(getRandomCard)" )
             sleep 1
@@ -91,7 +91,7 @@ function gameLogic(){
         fi 
 
 #logic if user "STAYs"
-    if [[ $RESPONSE == "STAY" ]]
+    if [[ $RESPONSE == "STAY" ]];
         then 
             echo "You chose to STAY."
             sleep 1 
@@ -250,6 +250,7 @@ function checkRounds(){
     ((ROUND++))
     sleep 1
     gameLogic
+    return 
 }
 
 #function - checks whether user would like to play again, return to home interface, or close BashKingdom I; also resets game 
@@ -258,6 +259,14 @@ function playAgain(){
     read RESPONSE
     RESPONSE=${RESPONSE^^}
     
+#logic for if user types something other than "PLAY", "HOME" or "CLOSE"
+    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "CLOSE" ]]
+        do 
+            echo "I did not understand your response. Please type PLAY, HOME, or CLOSE."
+            read RESPONSE
+            RESPONSE=${RESPONSE^^}
+        done
+
     if [[ $RESPONSE == "PLAY" ]];
         then 
             PLAYERCARDS=()
@@ -275,13 +284,7 @@ function playAgain(){
             exit 
     fi 
 
-#logic for if user types something other than "PLAY", "HOME" or "CLOSE"
-    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "CLOSE" ]]
-        do 
-            echo "I did not understand your response. Please type PLAY, HOME, or CLOSE."
-            read RESPONSE
-            RESPONSE=${RESPONSE^^}
-        done
+    return 
 }
 
 #Game intro 

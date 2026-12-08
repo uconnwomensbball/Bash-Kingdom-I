@@ -1,7 +1,4 @@
 #!/bin/bash 
-#T2D - handle if user types things randomly during game
-#T2D - test for bugs 
-#T2D - final code clean up 
 
 #Game variables 
 GUESSES=6
@@ -9,9 +6,7 @@ ROUND=1
 USERWONROUNDS=0
 USERLOSTROUNDS=0
 
-#Game functions 
-
-#function - starts the game 
+#function - begins game; recites game instructions  
 function startGame(){
     USERWONROUNDS=0
     USERLOSTROUNDS=0
@@ -21,6 +16,7 @@ function startGame(){
     sleep 1
     echo "For each round, I will think of a number between 1 and 100. You have $GUESSES chances to guess the number correctly. What is your first guess?"
     checkGuess
+    return 
 }
 
 #function - generates a random number 
@@ -31,34 +27,33 @@ function generateRandomNum(){
 #function - checks the user's guess against RANDOMNUM
 function checkGuess(){
     read GUESS
-    if [[ ! $GUESS =~ ^[0-9]+$ ]]
+    while [[ ! $GUESS =~ ^[0-9]+$ || $GUESS -gt 99 || $GUESS -lt 2 ]];
+        do  
+            echo "Please enter a number between 1 and 100."
+            read GUESS
+            GUESS=${GUESS^^}
+        done 
+   
+    if [[ $GUESS -gt $RANDOMNUM ]];
         then 
-        echo "Please enter a number between 1 and 100."
-        checkGuess
-    else 
-        if [[ $GUESS -gt $RANDOMNUM ]]
-            then 
             ((GUESSES--))
             checkifZeroGuesses
             echo "Your guess is too high! You have $GUESSES guess(es) remaining. What is your next guess?"
             checkGuess
-        elif [[ $GUESS -lt $RANDOMNUM ]]
-            then 
+    elif [[ $GUESS -lt $RANDOMNUM ]];
+        then 
             ((GUESSES--))
             checkifZeroGuesses
             echo "Your guess is too low! You have $GUESSES guess(es) remaining. What is your next guess?"
-            checkGuess
-        elif [[ $GUESS -eq $RANDOMNUM ]] 
-            then 
+            checkGuess   
+    elif [[ $GUESS -eq $RANDOMNUM ]]; 
+        then 
             echo "You guessed right--the number was $RANDOMNUM!"
             sleep 1
             ((USERWONROUNDS++))
-            nextRound
-        else 
-            echo "Please enter a number between 1 and 100."
-            checkGuess
-        fi
+            nextRound      
     fi
+    return 
 }
 
 #function - handles game rounds
@@ -66,46 +61,59 @@ function nextRound(){
     generateRandomNum 
     GUESSES=6
     checkRounds
-    echo "You have won $USERWONROUNDS out of $ROUND rounds."
+    echo "You have won $USERWONROUNDS out of $ROUND round(s)."
     sleep 1 
     ((ROUND++))
-    echo "This is round $ROUND."
+    echo "This is Round $ROUND."
     echo "I will think of a number between 1 and 100. You have 6 chances to guess the number correctly. What is your first guess?"
     checkGuess
+    return 
 }
 
 #function - checks if the user has reached 0 guesses
 function checkifZeroGuesses(){
-    if [[ $GUESSES == 0 ]]
+    if [[ $GUESSES == 0 ]];
         then
-        echo "You are out of guesses--the number was $RANDOMNUM!"
-        ((USERLOSTROUNDS++))
-        nextRound
+            echo "You are out of guesses--the number was $RANDOMNUM!"
+            ((USERLOSTROUNDS++))
+            nextRound
+             
     fi 
+    return
 }
 
-#function - checks if user has finished 3 rounds or won/lost 2 rounds
+#function - checks whether user has won or lost 2 out of 3 rounds
 function checkRounds(){
-    if [[ $USERWONROUNDS == 2 ]]
+    if [[ $USERWONROUNDS == 2 ]];
         then 
-        echo "You won two out of three rounds!"
-        sleep 2 
-        playAgain
+            echo "You won two out of three rounds!"
+            sleep 2 
+            playAgain
         fi 
 
-    if [[ $USERLOSTROUNDS == 2 ]]
+    if [[ $USERLOSTROUNDS == 2 ]];
         then 
-        echo "You lost two out of three rounds!"
-        sleep 2 
-        playAgain 
+            echo "You lost two out of three rounds!"
+            sleep 2 
+            playAgain  
         fi 
+    return 
 }
 
-#function - restarts the game 
+#function - checks whether user would like to play again, return to home interface, or close BashKingdom I; also resets game 
 function playAgain(){
-    echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
+    echo "Would you like to play again, return to the home interface, or close BashKingdom? Type PLAY, HOME or CLOSE."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
+
+#logic for if user types something other than "PLAY", "HOME" or "CLOSE"
+    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "CLOSE" ]]; 
+        do 
+            echo "I did not understand your response. Please type PLAY, HOME or CLOSE."
+            read RESPONSE
+            RESPONSE=${RESPONSE^^} 
+        done 
+
     if [[ $RESPONSE == "PLAY" ]]; 
         then 
             GUESSES=6
@@ -114,35 +122,13 @@ function playAgain(){
     elif [[ $RESPONSE == "HOME" ]]; 
         then 
             ./BashKingdomI.sh
+    elif [[ $RESPONSE == "CLOSE" ]];
+        then 
+            echo "Okay! See you next time!"
+            exit 
     fi 
 
-    while [[ $RESPONSE != "PLAY" || $RESPONSE != "HOME" ]]; 
-        do 
-            echo "I did not understand your response. Please type PLAY or HOME"
-            read RESPONSE
-            RESPONSE=${RESPONSE^^} 
-        done 
-}
-
-#function - checks the user's response re: whether they want to play the game 
-function checkResponse(){
-    read RESPONSE 
-    RESPONSE=${RESPONSE^^}
-   
-    while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]]
-        do
-            echo "I didn't understand that. Please type YES or NO."
-            read RESPONSE    
-            RESPONSE=${RESPONSE^^}
-    done
-
-    if [[ $RESPONSE == "YES" ]]
-        then 
-        startGame
-    elif [[ $RESPONSE == "NO" ]]
-        then 
-        echo "Maybe later! Bye!"
-    fi
+    return 
 }
 
 #Game intro 
