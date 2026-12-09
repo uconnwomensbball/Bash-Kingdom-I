@@ -1,5 +1,5 @@
 #!/bin/bash 
-#T2D - add feature that user doesn't get same word as long as they play 
+
 #Game variables 
 WORDS=( "APPLE" "BANANA" "ORANGE" "SCORPION" "UNICORN" "COMPUTER" "KEYBOARD" "LIZARD" "GUITAR" "ELEPHANT"
     "DOLPHIN" "MOUNTAIN" "RAINBOW" "JOURNEY" "VILLAGE" "CAPTAIN" "LIBRARY" "PICTURE" "HOLIDAY" "TREASURE"
@@ -16,7 +16,7 @@ function startGame(){
     RANDOMWORD=$(randomWord)
     GUESSEDWORDS+=("$RANDOMWORD")
 
-#checks if the randomword was already guessed by user in prior round 
+    #checks if the randomword was already guessed by user in prior round 
     for word in "${GUESSEDWORDS[@]}"
         do 
             while [[ $word == $RANDOMWORD ]]; 
@@ -25,7 +25,6 @@ function startGame(){
                 done 
         done 
 
-    echo $RANDOMWORD
     sleep 2 
     drawHangman
     sleep 2 
@@ -47,7 +46,6 @@ function checkRandomWordArray(){
     GUESSEDWORDS+=("$RANDOMWORD")
 }
 
-
 #function - checks whether user's guess is right or wrong 
 function checkGuess(){
 
@@ -58,7 +56,7 @@ function checkGuess(){
         read GUESS
         GUESS=${GUESS^^}
         
-#checks if user's guess is duplicative of a prior guess 
+        #checks if user's guess is duplicative of a prior guess 
         for guess in ${GUESSES[@]}
             do  
                 if [[ "$guess" == "$GUESS" ]];
@@ -82,16 +80,24 @@ function checkGuess(){
                                 DUPLICATEGUESS=true
                         fi 
                     done
-            done      
+            done  
 
-#if user's guess is not duplicative, add it to the GUESSES array 
+        #checks that user guessed a letter and not a number or a character 
+        while [[ ! $GUESS =~ ^[a-zA-Z]$ ]];
+            do 
+                echo "Please guess a letter."
+                read GUESS
+                GUESS=${GUESS^^} 
+            done 
+
+        #if user's guess is not duplicative of a prior guess and is a letter, adds it to the GUESSES array 
         GUESSES+=("$GUESS")
         DUPLICATEGUESS=false
         LETTERFOUND=false
         echo "Your guesses: ${GUESSES[@]}"
         GUESSEDWORD=""
 
-#logic to check if user's guess is in the word and to display letters in the word
+        #logic to check if user's guess is in the word and to display letters in the word in terminal 
         for ((i = 0; i<${#RANDOMWORD}; i++))
             do 
                 for GUESSLETTER in "${GUESSES[@]}"
@@ -110,7 +116,7 @@ function checkGuess(){
             fi  
         done 
 
-#displays whether GUESS is in the word in the terminal, decreases CHANCES, draws hangman 
+        #displays whether GUESS is in the word in the terminal, decreases CHANCES, draws hangman figure 
         for guess in $GUESSES
             do  
                 if [[ $RANDOMWORD == *$GUESS* && guess != $GUESS ]];
@@ -119,20 +125,24 @@ function checkGuess(){
                     else 
                         echo "${GUESS} is NOT in the word."
                         ((CHANCES--))
+                        sleep 1 
                         drawHangman
                 fi 
             done 
 
-#logic for correctly guessing the word 
+        #logic for when user correctly guesses the word 
         if [[ $GUESSEDWORD == $RANDOMWORD ]];
             then
                 echo "You guessed the word!"
+                sleep 1 
                 echo $GUESSEDWORD
                 playAgain
             fi 
-#logic for user reaching 7 guesses without guessing the word 
+
+        #logic for when user reaches 7 incorrect guesses without guessing the word 
         if [[ $CHANCES == 0 ]];
             then 
+                sleep 1 
                 echo "You have no guesses remaining. You lose! The word was ${RANDOMWORD}."
                 playAgain
             fi  
@@ -140,11 +150,11 @@ function checkGuess(){
         sleep 1
         echo $GUESSEDWORD
         sleep 1
-        echo "You have ${CHANCES} guesses remaining."
+        echo "You have ${CHANCES} guess(es) remaining."
         sleep 1
         echo "What is your next guess?"
         
-#end of while loop (see line 54 above)
+    #end of while loop (see line 53 above)
     done 
 }
 
@@ -226,11 +236,19 @@ function drawHangman(){
     fi 
 }
 
-#function - play again logic once user completes game 
+#function - checks whether user would like to play again, return to home interface, or close BashKingdom I; also resets game 
 function playAgain(){
-    echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
-    read RESPONSE 
+    echo "Would you like to play again, return to the home interface, or close BashKingdom? Type PLAY, HOME or CLOSE."
+    read RESPONSE
     RESPONSE=${RESPONSE^^}
+
+    #logic for if user types something other than "PLAY", "HOME" or "CLOSE"
+    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "CLOSE" ]]; 
+        do 
+            echo "I did not understand your response. Please type PLAY, HOME or CLOSE."
+            read RESPONSE
+            RESPONSE=${RESPONSE^^} 
+        done 
 
     if [[ $RESPONSE == "PLAY" ]];
         then 
@@ -239,14 +257,13 @@ function playAgain(){
         then 
             sleep 1 
             ./BashKingdomI.sh
+    elif [[ $RESPONSE == "CLOSE" ]];
+        then 
+            echo "Okay! See you next time!"
+            exit 
     fi 
 
-    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" ]];
-        do 
-            echo "I did not understand your response. Please type PLAY or HOME"
-            read RESPONSE
-            RESPONSE=${RESPONSE^^}   
-        done 
+    return 
 }
 
 #Game intro 

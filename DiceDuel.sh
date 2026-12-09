@@ -1,6 +1,6 @@
 #!/bin/bash 
 
-#variables 
+#game variables 
 ROUND=1
 USERWONROUNDS=0
 USERLOSTROUNDS=0
@@ -39,7 +39,7 @@ function startGame(){
 
 #function - core game logic 
 function playGame(){
-    #switches computer going first every round 
+    #logic - switches computer going first every round 
     if [[ $ROUND > 1 && $COMPUTERGOESFIRST == false ]]; 
         then 
             COMPUTERGOESFIRST=true
@@ -106,12 +106,15 @@ function playGame(){
     fi 
     sleep 1 
     echo "You chose ${ABILITIES[$USERABILITYNUM -1]}"
-    #add in logic here where the computer can only choose what you didn't choose
+
+    #T2D - add in logic here where the computer can only choose what you didn't choose
     sleep 1 
+
     if [[ $COMPUTERGOESFIRST == false ]];
-        then   
-            echo "The computer chose ${ABILITIES[$COMPUTERABILITYNUM]}"
+        then  
+            echo "The computer chose ${AVAILABLECOMPUTERABILITIES[$COMPUTERABILITYNUM]}"
     fi 
+
     echo "Your first roll: ${PLAYERDICE[0]}"
     sleep 2 
     echo "The computer's first roll: ${COMPUTERDICE[0]}"
@@ -123,9 +126,9 @@ function playGame(){
     echo "Your dice: ${PLAYERDICE[@]}"
     sleep 2 
     echo "Computer's dice: ${COMPUTERDICE[@]}"
+    sleep 2 
 
-    #logic for which ability user chooses
-
+  #logic for which ability user chooses
   if [[ $COMPUTERGOESFIRST == false ]];
         then 
             usersturn
@@ -137,14 +140,13 @@ function playGame(){
             usersturn 
             calculateScores
     fi 
-
 }
 
 function validateUserInput(){
   passedCheckOne=false
   passedCheckTwo=false
 
-  #check whether user has entered 1, 2, or 3
+  #checks whether user has entered 1, 2, or 3
   if [[ ! $USERABILITYNUM =~ ^[123]$ || $USERABILITYNUM < 1 || $USERABILITYNUM > 3 ]]; 
         then 
             echo "Please enter a number from 1 to 3."
@@ -179,6 +181,7 @@ function validateUserInput(){
     function usersturn(){
         USERCHOICE=(1 2)
         RANDOMUSERCHOICE=$(( RANDOM % ${#USERCHOICE[@]} + 1))
+        #if user selects Ability 1 
         if [[ $USERABILITYNUM == 1 ]];
             then 
                 if [[ $RANDOMUSERCHOICE == 1 ]];
@@ -194,7 +197,7 @@ function validateUserInput(){
                         PLAYERDICE=( "${PLAYERDICE[0]}" $(getRandomDice) )
                         echo "These are your new dice: ${PLAYERDICE[@]}"
                 fi 
-
+        #if user selects Ability 2 
         elif [[ $USERABILITYNUM == 2 ]];
             then 
                 if [[ $RANDOMUSERCHOICE == 1 ]];
@@ -206,13 +209,13 @@ function validateUserInput(){
                         echo "-1 was subtracted from your score."
                         (( USERSCORE-=1 ))
                 fi 
-
+        #if user selects Ability 3 
         elif [[ $USERABILITYNUM == 3 ]]; 
             then 
                 if [[ $RANDOMUSERCHOICE == 1 ]];
                     then 
-                        NEWPLAYERRDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
-                        NEWPCOMPUTERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
+                        NEWPLAYERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
+                        NEWCOMPUTERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
                         echo "Your ${PLAYERDICE[1]} was switched with computer's ${COMPUTERDICE[1]}."
                         sleep 1 
                         echo "The computer's dice are now ${NEWCOMPUTERDICE[@]}."
@@ -220,10 +223,10 @@ function validateUserInput(){
                         echo "Your dice are now ${NEWPLAYERDICE[@]}."
                 elif [[ $RANDOMUSERCHOICE == 2 ]];
                     then 
-                        NEWCOMPUTERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
-                        NEWPLAYERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
-                    
-                        echo "Your ${PLAYERDICE[0]} was switched with computer's ${COMPUTERDICE[0]}."
+                        NEWPLAYERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
+                        NEWCOMPUTERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
+
+                        echo "Your ${PLAYERDICE[0]} was switched with the computer's ${COMPUTERDICE[0]}."
                         sleep 1 
                         echo "The computer's dice are now ${NEWCOMPUTERDICE[@]}."
                         sleep 1 
@@ -254,19 +257,19 @@ function computersturn(){
                         COMPUTERDICE=( "${COMPUTERDICE[0]}" $(getRandomDice) )
                         echo "These are the computer's new dice: ${COMPUTERDICE[@]}"
                 fi 
-#if computer selects Ability 2
+    #if computer selects Ability 2
     elif [[ $COMPUTERABILITYNUM == 1 ]];
         then
            if [[ $RANDOMCOMPUTERCHOICE == 1 ]];
                 then 
-                    echo "1 was subtracted from the computer's score."
+                    echo "-1 was subtracted from the computer's score."
                     (( COMPUTERSCORE-=1 ))
             elif [[ $RANDOMCOMPUTERCHOICE == 2 ]];
                 then 
                     echo "+2 was added to the computer's score."
                     (( COMPUTERSCORE+=2 ))
             fi 
-#if computer selects Ability 3 
+    #if computer selects Ability 3 
     elif [[ $COMPUTERABILITYNUM == 2 ]]; 
         then 
             if [[ $RANDOMCOMPUTERCHOICE == 1 ]];
@@ -296,8 +299,8 @@ function computersturn(){
 }
   
 function calculateScores(){
-    (( COMPUTERSCORE+=$(( ${COMPUTERDICE[0]} + ${COMPUTERDICE[1]} )) )) 
-    (( USERSCORE+=$(( ${PLAYERDICE[0]} + ${PLAYERDICE[1]} )) )) 
+    (( COMPUTERSCORE += COMPUTERDICE[0] + COMPUTERDICE[1] )) 
+    (( USERSCORE += PLAYERDICE[0] + PLAYERDICE[1] ))  
 
     echo "After using ${ABILITIES[$COMPUTERABILITYNUM]}, the computer's score is $COMPUTERSCORE."
     sleep 1 
@@ -336,28 +339,36 @@ function calculateScores(){
     playGame
 }
 
+#function - checks whether user would like to play again, return to home interface, or close BashKingdom I; also resets game 
 function playAgain(){
-    echo "Would you like to play again or return to the home screen? Type PLAY or HOME."
+    echo "Would you like to play again, return to the home interface, or close BashKingdom? Type PLAY, HOME or CLOSE."
     read RESPONSE
     RESPONSE=${RESPONSE^^}
+
+    #logic for if user types something other than "PLAY", "HOME" or "CLOSE"
+    while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "CLOSE" ]]; 
+        do 
+            echo "I did not understand your response. Please type PLAY, HOME or CLOSE."
+            read RESPONSE
+            RESPONSE=${RESPONSE^^} 
+        done 
     
-    if [[ $RESPONSE == "PLAY" ]]
+    if [[ $RESPONSE == "PLAY" ]];
         then 
             ROUND=1
             USERWONROUNDS=0
             USERLOSTROUNDS=0
             startGame
-    elif [[ $RESPONSE == "HOME" ]]
+    elif [[ $RESPONSE == "HOME" ]];
         then 
             ./BashKingdomI.sh
+    elif [[ $RESPONSE == "CLOSE" ]];
+        then 
+            echo "Okay! See you next time!"
+            exit 
     fi 
 
-    while [[ $RESPONSE != "YES" && $RESPONSE != "NO" ]]
-        do 
-            echo "I did not understand your response. Please type YES or NO"
-            RESPONSE=${RESPONSE^^}
-            read RESPONSE
-        done
+    return 
 }
 
 #game intro 

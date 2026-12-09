@@ -1,6 +1,6 @@
 #!/bin/bash 
 
-#Game variable 
+#Game variables 
 PLAYERSCORE=0
 COMPUTERSCORE=0
 ROUND=1
@@ -33,6 +33,7 @@ function gameLogic(){
             RESPONSE=${RESPONSE^^}
         done 
 
+    #announces user and computer selection in terminal 
     PLAYERCHOICE=$RESPONSE
     echo "You chose $PLAYERCHOICE."
     sleep 2 
@@ -43,6 +44,7 @@ function gameLogic(){
     echo "The computer chose $COMPUTERCHOICE."
     sleep 2 
         
+    #logic to determine who wins round based on user and computer choices 
     if [[ $PLAYERCHOICE == $COMPUTERCHOICE ]];
         then 
             echo "You both chose $PLAYERCHOICE. It's a tie!"   
@@ -81,6 +83,7 @@ function gameLogic(){
             fi 
     fi 
   
+    #announces game standings in terminal
     sleep 2 
     echo "Game standings after Round $ROUND: PLAYERSCORE - $PLAYERSCORE COMPUTERSCORE - $COMPUTERSCORE"
     ((ROUND++))
@@ -89,14 +92,17 @@ function gameLogic(){
     return 
 }
 
+#function - checks whether user has won 3 rounds or lost 3 rounds 
 function checkScore(){
     if [[ $PLAYERSCORE == 3 ]];
         then 
             echo "You won three rounds--you win the game!" 
+            sleep 1 
             playAgain
     elif [[ $COMPUTERSCORE == 3 ]];
         then 
             echo "The computer won three rounds--you lost the game!"
+            sleep 1 
             playAgain
     else 
         echo "This is Round $ROUND."

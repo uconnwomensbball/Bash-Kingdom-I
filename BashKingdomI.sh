@@ -1,6 +1,3 @@
-#T2D: Make a way to return to the home screen 
-#T2D: Maybe change the introductions for each game so that the user isn't asked if they would like to play--they just chose which game they wanted to play 
-#T2D: Remove the [] from the number the user chooses
 echo "==============================================="
 echo "           B A S H   K I N G D O M  I          "
 echo "==============================================="

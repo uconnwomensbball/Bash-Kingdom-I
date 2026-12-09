@@ -35,7 +35,7 @@ function gameLogic(){
     COMPUTERCARDS=()
     COMPUTERCARDS+=( "$(getRandomCard)" "$(getRandomCard)" )
 
-#if the computer's first card is 11 or greater, there is only a 30% chance the computer will "HIT"; otherwise, the computer will always "HIT"
+    #if the computer's first card is 11 or greater, there is only a 30% chance the computer will "HIT"; otherwise, the computer will always "HIT"
     case ${COMPUTERCARDS[0]} in
         11|12|13|JACK|QUEEN|KING|ACE)
             if (( RANDOM % 10 < 3 )); then
@@ -49,17 +49,17 @@ function gameLogic(){
             ;;
     esac
 
-#round announced in terminal 
+    #round announced in terminal 
     sleep 2 
     echo "This is Round $ROUND."
     sleep 2 
 
-#computer's decision to HIT or STAY announced in terminal 
+    #computer's decision to HIT or STAY announced in terminal 
     echo "The computer drew ${COMPUTERCARDS[0]}." 
     sleep 2 
     echo "The computer chose to $COMPUTERCHOICE."
 
-#announces user's first card and asks user in terminal to HIT or STAY
+    #announces user's first card and asks user in terminal to HIT or STAY
     sleep 2 
     echo "You drew ${PLAYERCARDS[0]}."
     sleep 1 
@@ -67,7 +67,7 @@ function gameLogic(){
     read RESPONSE
     RESPONSE=${RESPONSE^^}
 
-#logic for if user types something other than "HIT" or "STAY"
+    #logic for if user types something other than "HIT" or "STAY"
     while [[ $RESPONSE != "HIT" && $RESPONSE != "STAY" ]];
         do
             echo "I did not understand your response. Please type HIT or STAY."
@@ -75,7 +75,7 @@ function gameLogic(){
             RESPONSE=${RESPONSE^^}
         done
 
-#logic if user "HITs" 
+    #logic if user "HITs" 
     if [[ $RESPONSE == "HIT" ]];
         then 
             PLAYERCARDS+=( "$(getRandomCard)" )
@@ -90,7 +90,7 @@ function gameLogic(){
             calculatePlayerTotal
         fi 
 
-#logic if user "STAYs"
+    #logic if user "STAYs"
     if [[ $RESPONSE == "STAY" ]];
         then 
             echo "You chose to STAY."
@@ -101,7 +101,7 @@ function gameLogic(){
             calculatePlayerTotal 
         fi 
 
-#logic if computer "HITs"
+    #logic if computer "HITs"
     if [[ $COMPUTERCHOICE == "HIT" ]];
         then 
             COMPUTERCARDS+=( "$(getRandomCard)" )
@@ -114,7 +114,7 @@ function gameLogic(){
             calculateComputerTotal
         fi 
 
-#logic if computer "STAYs"
+    #logic if computer "STAYs"
     if [[ $COMPUTERCHOICE == "STAY" ]];
         then 
             echo "The computer's hidden card was ${COMPUTERCARDS[1]}."
@@ -123,13 +123,13 @@ function gameLogic(){
             calculateComputerTotal 
         fi 
 
-#totals announced in terminal 
+    #totals announced in terminal 
     echo "The total of your cards is $PLAYERTOTAL." 
     sleep 1 
     echo "The total of the computer's cards is $COMPUTERTOTAL."
     sleep 1 
 
-#logic for determining who won the round 
+    #logic for determining who won the round 
     if (( $PLAYERTOTAL > 21 && $COMPUTERTOTAL <= 21 )); 
         then 
             echo "The total of your cards is greater than 21 and the total of the computer's cards is less than or equal to 21. You lose!"
@@ -181,7 +181,7 @@ function calculatePlayerTotal(){
             fi
         done  
 
-#separate check for any ACES in user's cards--must be done as separate loop in case hidden card is ACE 
+    #separate check for any ACES in user's cards--must be done as separate loop in case hidden card is ACE 
     for ((i = 0; i < ${#PLAYERCARDS[@]}; i++))
         do 
             if [[ ${PLAYERCARDS[$i]} == "ACE" ]];
@@ -216,7 +216,7 @@ function calculateComputerTotal(){
             fi
         done  
 
-#separate check for any ACES in computer's cards--must be done as separate loop in case hidden card is ACE
+    #separate check for any ACES in computer's cards--must be done as separate loop in case hidden card is ACE
    for ((i = 0; i < ${#COMPUTERCARDS[@]}; i++))
         do 
              if [[ ${COMPUTERCARDS[$i]} == "ACE" ]];
@@ -259,7 +259,7 @@ function playAgain(){
     read RESPONSE
     RESPONSE=${RESPONSE^^}
     
-#logic for if user types something other than "PLAY", "HOME" or "CLOSE"
+    #logic for if user types something other than "PLAY", "HOME" or "CLOSE"
     while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "CLOSE" ]]
         do 
             echo "I did not understand your response. Please type PLAY, HOME, or CLOSE."

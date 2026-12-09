@@ -106,7 +106,7 @@ function playAgain(){
     read RESPONSE
     RESPONSE=${RESPONSE^^}
 
-#logic for if user types something other than "PLAY", "HOME" or "CLOSE"
+    #logic for if user types something other than "PLAY", "HOME" or "CLOSE"
     while [[ $RESPONSE != "PLAY" && $RESPONSE != "HOME" && $RESPONSE != "CLOSE" ]]; 
         do 
             echo "I did not understand your response. Please type PLAY, HOME or CLOSE."
