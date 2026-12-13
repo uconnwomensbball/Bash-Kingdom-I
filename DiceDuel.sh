@@ -10,7 +10,7 @@ COMPUTERSCORE=0
 USERSCORE=0
 COMPUTERGOESFIRST=false
 
-#function - generates random dice 
+#function - generates random die 
 function getRandomDice(){
     echo ${DICE[$(( RANDOM % ${#DICE[@]}))]}
 }
@@ -19,6 +19,8 @@ function getRandomDice(){
 function startGame(){
     sleep 1
     echo "You and the computer will each role 2 dice per round and will pick a special ability at the beginning of each round."
+    sleep 2 
+    echo "Yes--'die' is the plural form of 'dice,' however, because it sounds morbid, the gramatically incorrect 'dice' is used throughout :)"
     sleep 2 
     echo "You will alternate who selects an ability first. Once a player has selected an ability, you cannot select it for that round."
     sleep 2 
@@ -31,15 +33,15 @@ function startGame(){
     echo "3. Switch one of your rolled dice with your opponent"
     sleep 3 
     echo "The goal for every round is for the total of your dice to be greater than the computer's."
-    sleep 1 
+    sleep 2 
     echo "There are 5 rounds. You must win 3 out of 5 rounds to win the game." 
-    sleep 1 
+    sleep 2 
     playGame
 }
 
 #function - core game logic 
 function playGame(){
-    #logic - switches computer going first every round 
+    #logic - switches who goes first every round 
     if [[ $ROUND > 1 && $COMPUTERGOESFIRST == false ]]; 
         then 
             COMPUTERGOESFIRST=true
@@ -55,7 +57,7 @@ function playGame(){
     NEWCOMPUTERDICE=()
     sleep 1 
     echo "This is Round $ROUND."
-    sleep 1 
+    sleep 2 
 
     #logic for when user goes first 
     if [[ $COMPUTERGOESFIRST == false ]];
@@ -82,15 +84,29 @@ function playGame(){
     #allows computer to only select an ability not chosen by the user 
     AVAILABLECOMPUTERABILITIES=("${ABILITIES[@]:0:$USERABILITYNUM-1}"
                                 "${ABILITIES[@]:$((USERABILITYNUM))}")
-  
+
     COMPUTERABILITYNUM=$(( RANDOM % ${#AVAILABLECOMPUTERABILITIES[@]} ))
-   
+
+    #makes COMPUTERABILITYNUM match indexing of ABILITIES array
+    if (( $USERABILITYNUM == 1 ));
+        then 
+            ((COMPUTERABILITYNUM++))
+    elif (( $USERABILITYNUM == 2 ));
+        then 
+            if (($COMPUTERABILITYNUM == 1));
+                then 
+                    ((COMPUTERABILITYNUM++))
+            fi 
+    fi 
+
+    #logic for when computer goes first 
     elif [[ $COMPUTERGOESFIRST == true ]];
         then 
             echo "The computer will go first this round."
+            sleep 2
             COMPUTERABILITYNUM=$(( RANDOM % ${#ABILITIES[@]} ))
             echo "The computer chose ${ABILITIES[$COMPUTERABILITYNUM]}." 
-            sleep 1
+            sleep 2
             AVAILABLEUSERABILITIES=("${ABILITIES[@]:0:$COMPUTERABILITYNUM}"
                                     "${ABILITIES[@]:$((COMPUTERABILITYNUM + 1))}")
             echo "Which special ability will you use this round? Enter the number of the ability:"
@@ -103,16 +119,15 @@ function playGame(){
                     validateUserInput
                 done 
 
-    fi 
-    sleep 1 
-    echo "You chose ${ABILITIES[$USERABILITYNUM -1]}"
+    fi
 
-    #T2D - add in logic here where the computer can only choose what you didn't choose
-    sleep 1 
+    sleep 2 
+    echo "You chose ${ABILITIES[$USERABILITYNUM -1]}"
+    sleep 2 
 
     if [[ $COMPUTERGOESFIRST == false ]];
         then  
-            echo "The computer chose ${AVAILABLECOMPUTERABILITIES[$COMPUTERABILITYNUM]}"
+            echo "The computer chose ${ABILITIES[$COMPUTERABILITYNUM]}"
     fi 
 
     echo "Your first roll: ${PLAYERDICE[0]}"
@@ -128,7 +143,7 @@ function playGame(){
     echo "Computer's dice: ${COMPUTERDICE[@]}"
     sleep 2 
 
-  #logic for which ability user chooses
+  #game logic - order of functions is determined by who goes first
   if [[ $COMPUTERGOESFIRST == false ]];
         then 
             usersturn
@@ -142,27 +157,29 @@ function playGame(){
     fi 
 }
 
+#function - checks that user entered the number of an available ability 
 function validateUserInput(){
   passedCheckOne=false
   passedCheckTwo=false
 
-  #checks whether user has entered 1, 2, or 3
-  if [[ ! $USERABILITYNUM =~ ^[123]$ || $USERABILITYNUM < 1 || $USERABILITYNUM > 3 ]]; 
+    #checks whether user entered 1, 2, or 3
+    if [[ ! $USERABILITYNUM =~ ^[123]$ || $USERABILITYNUM < 1 || $USERABILITYNUM > 3 ]]; 
         then 
             echo "Please enter a number from 1 to 3."
-  else 
+    else 
         passedCheckOne=true 
     fi  
 
-  if (( USERABILITYNUM == COMPUTERABILITYNUM + 1 ));
+    #checks that user did not pick the same ability number as the computer 
+    if (( USERABILITYNUM == COMPUTERABILITYNUM + 1 ));
         then 
-            if [[ $COMPUTERABILITYNUM == 0 ]];
+            if (( $COMPUTERABILITYNUM == 0 ));
                 then 
                 echo "The computer already chose that ability. You must enter either 2 or 3."
-            elif [[ $COMPUTERABILITYNUM == 1 ]]; 
+            elif (( $COMPUTERABILITYNUM == 1 )); 
                 then 
                 echo "The computer already chose that ability. You must enter either 1 or 3."
-            elif [[ $COMPUTERABILITYNUM == 2 ]];
+            elif (( $COMPUTERABILITYNUM == 2 ));
                 then 
                 echo "The computer already chose that ability. You must enter either 1 or 2."
             fi
@@ -182,54 +199,54 @@ function validateUserInput(){
         USERCHOICE=(1 2)
         RANDOMUSERCHOICE=$(( RANDOM % ${#USERCHOICE[@]} + 1))
         #if user selects Ability 1 
-        if [[ $USERABILITYNUM == 1 ]];
+        if (( $USERABILITYNUM == 1 ));
             then 
-                if [[ $RANDOMUSERCHOICE == 1 ]];
+                if (( $RANDOMUSERCHOICE == 1 ));
                     then 
                         echo "Your ${PLAYERDICE[0]} was rerolled."
-                        sleep 1 
+                        sleep 2 
                         PLAYERDICE=( $(getRandomDice) "${PLAYERDICE[1]}" )
                         echo "These are your new dice: ${PLAYERDICE[@]}"
-                elif [[ $RANDOMUSERCHOICE == 2 ]];
+                elif (( $RANDOMUSERCHOICE == 2 ));
                     then 
                         echo "Your ${PLAYERDICE[1]} was rerolled."
-                        sleep 1 
+                        sleep 2 
                         PLAYERDICE=( "${PLAYERDICE[0]}" $(getRandomDice) )
                         echo "These are your new dice: ${PLAYERDICE[@]}"
                 fi 
         #if user selects Ability 2 
-        elif [[ $USERABILITYNUM == 2 ]];
+        elif (( $USERABILITYNUM == 2 ));
             then 
-                if [[ $RANDOMUSERCHOICE == 1 ]];
+                if (( $RANDOMUSERCHOICE == 1 ));
                     then 
-                        echo "+2 was added to your score."
+                        echo "+2 will be added to your score."
                         (( USERSCORE+=2 ))
-                elif [[ $RANDOMUSERCHOICE == 2 ]];
+                elif (( $RANDOMUSERCHOICE == 2 ));
                     then 
-                        echo "-1 was subtracted from your score."
+                        echo "-1 will be subtracted from your score."
                         (( USERSCORE-=1 ))
                 fi 
         #if user selects Ability 3 
-        elif [[ $USERABILITYNUM == 3 ]]; 
+        elif (( $USERABILITYNUM == 3 )); 
             then 
-                if [[ $RANDOMUSERCHOICE == 1 ]];
+                if (( $RANDOMUSERCHOICE == 1 ));
                     then 
                         NEWPLAYERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
                         NEWCOMPUTERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
                         echo "Your ${PLAYERDICE[1]} was switched with computer's ${COMPUTERDICE[1]}."
-                        sleep 1 
+                        sleep 2 
                         echo "The computer's dice are now ${NEWCOMPUTERDICE[@]}."
-                        sleep 1 
+                        sleep 2 
                         echo "Your dice are now ${NEWPLAYERDICE[@]}."
-                elif [[ $RANDOMUSERCHOICE == 2 ]];
+                elif (( $RANDOMUSERCHOICE == 2 ));
                     then 
                         NEWPLAYERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
                         NEWCOMPUTERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
 
                         echo "Your ${PLAYERDICE[0]} was switched with the computer's ${COMPUTERDICE[0]}."
-                        sleep 1 
+                        sleep 2 
                         echo "The computer's dice are now ${NEWCOMPUTERDICE[@]}."
-                        sleep 1 
+                        sleep 2 
                         echo "Your dice are now ${NEWPLAYERDICE[@]}."
                 fi 
                 PLAYERDICE=("${NEWPLAYERDICE[@]}")
@@ -242,99 +259,103 @@ function computersturn(){
     COMPUTERCHOICE=(1 2)
     RANDOMCOMPUTERCHOICE=$(( RANDOM % ${#COMPUTERCHOICE[@]} + 1))
     #if computer selects Ability 1 
-    if [[ $COMPUTERABILITYNUM == 0 ]]; 
+    if (( $COMPUTERABILITYNUM == 0 )); 
         then            
-                if [[ $RANDOMCOMPUTERCHOICE == 1 ]];
+                if (( $RANDOMCOMPUTERCHOICE == 1 ));
                     then 
                         echo "The computer's ${COMPUTERDICE[0]} was rerolled."
-                        sleep 1 
+                        sleep 2 
                         COMPUTERDICE=( $(getRandomDice) "${COMPUTERDICE[1]}" )
                         echo "These are the computer's new dice: ${COMPUTERDICE[@]}"
-                elif [[ $RANDOMCOMPUTERCHOICE == 2 ]];
+                        sleep 2
+                elif (( $RANDOMCOMPUTERCHOICE == 2 ));
                     then 
                         echo "The computer's ${COMPUTERDICE[1]} was rerolled."
-                        sleep 1 
+                        sleep 2 
                         COMPUTERDICE=( "${COMPUTERDICE[0]}" $(getRandomDice) )
                         echo "These are the computer's new dice: ${COMPUTERDICE[@]}"
                 fi 
     #if computer selects Ability 2
-    elif [[ $COMPUTERABILITYNUM == 1 ]];
+    elif (( $COMPUTERABILITYNUM == 1 ));
         then
-           if [[ $RANDOMCOMPUTERCHOICE == 1 ]];
+           if (( $RANDOMCOMPUTERCHOICE == 1 ));
                 then 
-                    echo "-1 was subtracted from the computer's score."
+                    echo "-1 will be subtracted from the computer's score."
                     (( COMPUTERSCORE-=1 ))
-            elif [[ $RANDOMCOMPUTERCHOICE == 2 ]];
+            elif (( $RANDOMCOMPUTERCHOICE == 2 ));
                 then 
-                    echo "+2 was added to the computer's score."
+                    echo "+2 will be added to the computer's score."
                     (( COMPUTERSCORE+=2 ))
             fi 
     #if computer selects Ability 3 
-    elif [[ $COMPUTERABILITYNUM == 2 ]]; 
+    elif (( $COMPUTERABILITYNUM == 2 )); 
         then 
-            if [[ $RANDOMCOMPUTERCHOICE == 1 ]];
+            if (( $RANDOMCOMPUTERCHOICE == 1 ));
                 then 
                     NEWCOMPUTERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
                     NEWPLAYERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
                     echo "The computer switched your ${PLAYERDICE[0]} with its ${COMPUTERDICE[0]}."
-                    sleep 1 
+                    sleep 2
                     echo "The computer's dice are now ${NEWCOMPUTERDICE[@]}."
-                    sleep 1 
+                    sleep 2 
                     echo "Your dice are now ${NEWPLAYERDICE[@]}."
-            elif [[ $RANDOMCOMPUTERCHOICE == 2 ]];
+            elif (( $RANDOMCOMPUTERCHOICE == 2 ));
                 then 
                     NEWCOMPUTERDICE=(${COMPUTERDICE[0]} ${PLAYERDICE[1]})
                     NEWPLAYERDICE=(${PLAYERDICE[0]} ${COMPUTERDICE[1]})
                  
                     echo "The computer switched your ${PLAYERDICE[1]} with its ${COMPUTERDICE[1]}."
-                    sleep 1 
+                    sleep 2 
                     echo "The computer's dice are now ${NEWCOMPUTERDICE[@]}."
-                    sleep 1 
+                    sleep 2 
                     echo "Your dice are now ${NEWPLAYERDICE[@]}."
             fi 
               PLAYERDICE=("${NEWPLAYERDICE[@]}")
               COMPUTERDICE=("${NEWCOMPUTERDICE[@]}")
-
     fi 
 }
-  
+
+#function - calculates the user's and computer's scores for each round; initiates start of next round 
 function calculateScores(){
+   
     (( COMPUTERSCORE += COMPUTERDICE[0] + COMPUTERDICE[1] )) 
-    (( USERSCORE += PLAYERDICE[0] + PLAYERDICE[1] ))  
+    (( USERSCORE += PLAYERDICE[0] + PLAYERDICE[1] ))   
 
-    echo "After using ${ABILITIES[$COMPUTERABILITYNUM]}, the computer's score is $COMPUTERSCORE."
-    sleep 1 
-    echo "After using ${ABILITIES[$USERABILITYNUM - 1]}, your score is $USERSCORE."
-    sleep 1 
-
-    if [[ $USERSCORE > $COMPUTERSCORE ]]; 
+    sleep 2 
+    echo "Your score for this round is $USERSCORE."
+    sleep 2 
+    echo "The computer's score for this round is $COMPUTERSCORE."
+    sleep 2 
+   
+    if (( $USERSCORE > $COMPUTERSCORE )); 
         then 
             echo "Your score is greater than the computer's--you win the round!"
             (( USERWONROUNDS++ ))
        
-    elif [[ $USERSCORE < $COMPUTERSCORE ]];
+    elif (( $USERSCORE < $COMPUTERSCORE ));
         then 
             echo "Your score is less than the computer's--you lose the round!"
             (( USERLOSTROUNDS++ ))
               
-    elif [[ $USERSCORE == $COMPUTERSCORE ]]; 
+    elif (( $USERSCORE == $COMPUTERSCORE )); 
         then 
             echo "Your score is not greater than the computer's--you lose the round!"
             (( USERLOSTROUNDS++ ))
     fi 
 
-    if [[ $USERWONROUNDS == 3 ]]; 
+    if (( $USERWONROUNDS == 3 )); 
         then 
             echo "You won 3 rounds! You win the game!"
             playAgain
     fi 
 
-    if [[ $USERLOSTROUNDS == 3 ]];
+    if (( $USERLOSTROUNDS == 3 ));
         then 
-            echo "You lost 3 rounds! You lost the game!"
+            echo "You lost 3 rounds! You lose the game!"
             playAgain
     fi 
 
+    sleep 3 
     (( ROUND++ ))
     playGame
 }
