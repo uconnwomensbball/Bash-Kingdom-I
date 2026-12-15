@@ -1,9 +1,5 @@
 <img src="/images/Sunset Citadel.png"/>
 
-# Bash Kingdom I
-
-![Bash Kingdom I Banner](BashKingdomI_Sunset_Citadel.png)
-
 Greetings!
 
 I created Bash Kingdom I as a way to teach myself Bash scripting. It consists of five games that I built from scratch:
@@ -31,7 +27,7 @@ I created Bash Kingdom I as a way to teach myself Bash scripting. It consists of
 Alternatively, if you have Git installed, you can clone the repository:
 
 ```bash
-git clone YOUR-REPOSITORY-URL
+git clone https://github.com/uconnwomensbball/Bash-Kingdom-I.git
 ```
 
 ### Launching the Games
