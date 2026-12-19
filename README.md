@@ -13,7 +13,7 @@ I created Bash Kingdom I as a way to teach myself Bash scripting. It consists of
 ## How to Play
 
 ### Requirements
-- A computer with a Bash environment (Linux, macOS, or Windows using WSL or Git Bash).
+- A computer with a Bash environment (e.g., Git Bash).
 - A terminal.
 
 ### Installation
@@ -45,3 +45,4 @@ If you encounter a permission error, try:
 ```bash
 bash BashKingdomI.sh
 ```
+Copyright © 2026 JDJD Codes. All rights reserved.
